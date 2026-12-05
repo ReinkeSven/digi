@@ -1,0 +1,17 @@
+{
+  "name": "Digi: Digitale Bilder",
+  "short_name": "Digi",
+  "description": "Informatik 8. Klasse: Pixel, Binärsystem, Farbtiefe, Kompression, Bildformate.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2f6",
+  "theme_color": "#16324f",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
