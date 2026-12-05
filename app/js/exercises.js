@@ -62,7 +62,7 @@ export function mountExercise(el, ex, onDone, rand = Math.random) {
       cells = new Array(it.w * it.h).fill(0);
       body = `<div class="fig" id="draw">${gridSvg(it.w, it.h, cells, { interactive: true })}</div><div class="btns"><button class="btn primary" data-act="check-draw">Prüfen</button></div>`;
     }
-    el.innerHTML = `<section class="card quiz">${head()}<div class="q">${sup(it.q)}</div>${figHtml(it.fig)}${body}<div id="fb"></div></section>`;
+    el.innerHTML = `<section class="card quiz">${head()}<div class="q">${sup(it.q)}</div>${it.hint ? `<p class="hint">${sup(it.hint)}</p>` : ''}${figHtml(it.fig)}${body}<div id="fb"></div></section>`;
     const inp = el.querySelector('input[name=a]');
     if (inp) inp.focus({ preventScroll: true });
   }

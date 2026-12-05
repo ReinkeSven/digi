@@ -4,7 +4,7 @@ import { KEY, migrate, freshState, recordExercise, topicProgress } from './model
 import { mountExercise, esc } from './exercises.js';
 import { mountTool } from './tools.js';
 
-export const APP_VERSION = '1.0.0';   // muss VERSION in sw.js entsprechen (Test prüft das)
+export const APP_VERSION = '1.1.0';   // muss VERSION in sw.js entsprechen (Test prüft das)
 const $ = s => document.querySelector(s);
 
 let S = load();
@@ -38,18 +38,31 @@ function homeView() {
     <p class="small center">Dein Fortschritt bleibt nur auf diesem Gerät. <button class="link" data-act="reset">Zurücksetzen</button> · Version ${APP_VERSION}</p>`;
 }
 
+/** Ein Erklärabschnitt: Kernsatz, Stichpunkte, Schritte, Warnung, Beispiel, Aufklappbares */
+function sectionHtml(s) {
+  return `<section class="card learn"><h3>${s.h}</h3>
+    ${s.key ? `<p class="key">${s.key}</p>` : ''}
+    ${s.list ? `<ul>${s.list.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+    ${s.steps ? `<ol class="nsteps">${s.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}
+    ${s.warn ? `<p class="warn"><b>Achtung:</b> ${s.warn}</p>` : ''}
+    ${s.ex ? `<p class="example"><b>Beispiel:</b><br>${s.ex}</p>` : ''}
+    ${s.more ? `<details class="more"><summary>Mehr dazu</summary>${s.more.map(x => `<p>${x}</p>`).join('')}</details>` : ''}
+  </section>`;
+}
+
 function topicView(t) {
-  const learn = t.learn.map(s => `<section class="card learn"><h3>${s.h}</h3>${s.p.map(p => `<p>${p}</p>`).join('')}${s.ex ? `<p class="example"><b>Beispiel:</b> ${s.ex}</p>` : ''}</section>`).join('');
   const exs = t.exercises.map(e => {
     const r = S.ex[e.id];
     return `<li><a class="exbtn${r ? ' done' : ''}" href="#/e/${e.id}"><span>${esc(e.title)}</span><span class="score">${r ? Math.round(r.best * 100) + ' %' : ''}</span></a></li>`;
   }).join('');
   return `<a class="back" href="#/">‹ Alle Themen</a>
     <div class="hero"><h1>${esc(t.title)}</h1></div>
-    ${learn}
+    <section class="card tldr"><h3>Das Wichtigste</h3><ul>${t.tldr.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p><a class="jump" href="#uebungen" data-jump>Direkt zu den Übungen ↓</a></p></section>
+    ${t.learn.map(sectionHtml).join('')}
     ${t.tool ? '<div id="tool"></div>' : ''}
-    <section class="card merk"><h3>Merksätze</h3><ul>${t.merk.map(m => `<li>${m.replace(/\^(\w+)/g, '<sup>$1</sup>')}</li>`).join('')}</ul></section>
-    <section class="card"><h3>Übungen</h3><ul class="exlist">${exs}</ul></section>`;
+    <section class="card merk"><h3>Merksätze fürs Heft</h3><ul>${t.merk.map(m => `<li>${m.replace(/\^(\w+)/g, '<sup>$1</sup>')}</li>`).join('')}</ul></section>
+    <section class="card" id="uebungen"><h3>Übungen</h3><ul class="exlist">${exs}</ul></section>`;
 }
 
 function render() {
@@ -76,6 +89,8 @@ function render() {
 }
 
 document.addEventListener('click', e => {
+  const jump = e.target.closest('[data-jump]');
+  if (jump) { e.preventDefault(); $('#uebungen').scrollIntoView({ behavior: 'smooth' }); return; }
   const act = e.target.closest('[data-act]');
   if (!act) return;
   if (act.dataset.act === 'back-topic') {

@@ -199,7 +199,7 @@ export const GEN = {
   pixelcount(rand) {
     const [w, h] = pick(rand, RES);
     return {
-      kind: 'input', q: `Ein Bild hat eine Auflösung von ${w} × ${h} Pixeln. Wie viele Pixel hat es insgesamt?`,
+      kind: 'input', q: `Auflösung: <b>${w} × ${h}</b> Pixel<br>Wie viele Pixel sind das insgesamt?`,
       a: w * h, unit: 'Pixel', show: `${fmt(w * h)} Pixel`,
       steps: ['Pixelanzahl = Breite · Höhe', `${fmt(w)} · ${fmt(h)} = ${fmt(w * h)} Pixel`, `Das sind rund ${fmt(w * h / 1e6, 1)} Megapixel.`],
     };
@@ -212,7 +212,7 @@ export const GEN = {
       const px = inch * dpi;
       const cm = inch * 2.54;
       return {
-        kind: 'input', q: `Ein Bild ist ${fmt(px)} Pixel breit und wird mit ${dpi} dpi gedruckt. Wie breit wird der Ausdruck in cm? (1 Zoll = 2,54 cm, auf eine Nachkommastelle)`,
+        kind: 'input', q: `Bild: <b>${fmt(px)} Pixel</b> breit<br>Druck mit <b>${dpi} dpi</b><br>Wie breit wird der Ausdruck in cm?`, hint: '1 Zoll = 2,54 cm · auf eine Nachkommastelle',
         a: cm, tol: 0.06, unit: 'cm', show: `${fmt(cm, 1)} cm`,
         steps: ['dpi heißt Punkte pro Zoll. Pixel : dpi ergibt die Breite in Zoll.', `${fmt(px)} : ${dpi} = ${inch} Zoll`, `In cm umrechnen: ${inch} · 2,54 = ${fmt(cm, 2)} cm ≈ ${fmt(cm, 1)} cm`],
       };
@@ -220,7 +220,7 @@ export const GEN = {
     const inch = pick(rand, [2, 3, 4, 5, 6]);
     const cm = inch * 2.54;
     return {
-      kind: 'input', q: `Ein Ausdruck soll ${fmt(cm, 2)} cm breit werden, mit ${dpi} dpi. Wie viele Pixel breit muss das Bild mindestens sein? (1 Zoll = 2,54 cm)`,
+      kind: 'input', q: `Ausdruck: <b>${fmt(cm, 2)} cm</b> breit<br>Druck mit <b>${dpi} dpi</b><br>Wie viele Pixel breit muss das Bild mindestens sein?`, hint: '1 Zoll = 2,54 cm',
       a: inch * dpi, unit: 'Pixel', show: `${fmt(inch * dpi)} Pixel`,
       steps: ['Zuerst cm in Zoll umrechnen: cm : 2,54', `${fmt(cm, 2)} : 2,54 = ${inch} Zoll`, `Pixel = Zoll · dpi = ${inch} · ${dpi} = ${fmt(inch * dpi)}`],
     };
@@ -236,7 +236,7 @@ export const GEN = {
 
   dec2bin(rand) {
     const n = rand() < 0.8 ? ri(rand, 5, 255) : ri(rand, 256, 1023);
-    return { kind: 'input', mode: 'bin', q: `Wandle die Dezimalzahl <b>${n}</b> in eine Binärzahl um.`, a: toBin(n), show: toBin(n), steps: binSteps(n) };
+    return { kind: 'input', mode: 'bin', q: `Dezimal: <b>${n}</b><br>Wie lautet die Binärzahl?`, a: toBin(n), show: toBin(n), steps: binSteps(n) };
   },
 
   bin2dec(rand) {
@@ -244,7 +244,7 @@ export const GEN = {
     const b = toBin(n);
     const places = b.split('').map((d, k) => [d, 2 ** (b.length - 1 - k)]);
     return {
-      kind: 'input', q: `Wandle die Binärzahl <b class="mono">${b}</b> in eine Dezimalzahl um.`, a: n, show: String(n),
+      kind: 'input', q: `Binär: <b class="mono">${b}</b><br>Wie lautet die Dezimalzahl?`, a: n, show: String(n),
       steps: [
         `Stellenwerte von rechts: 1, 2, 4, 8, …`,
         places.map(([d, p]) => `${d}·${p}`).join(' + '),
@@ -257,19 +257,19 @@ export const GEN = {
     const v = ri(rand, 0, 3);
     if (v === 0) {
       const B = ri(rand, 3, 120);
-      return { kind: 'input', q: `Wie viele Byte sind ${fmt(B * 8)} Bit?`, a: B, unit: 'Byte', show: `${fmt(B)} Byte`, steps: ['1 Byte = 8 Bit, also durch 8 teilen.', `${fmt(B * 8)} : 8 = ${fmt(B)} Byte`] };
+      return { kind: 'input', q: `Wie viele Byte sind <b>${fmt(B * 8)} Bit</b>?`, hint: '1 Byte = 8 Bit', a: B, unit: 'Byte', show: `${fmt(B)} Byte`, steps: ['1 Byte = 8 Bit, also durch 8 teilen.', `${fmt(B * 8)} : 8 = ${fmt(B)} Byte`] };
     }
     if (v === 1) {
       const B = ri(rand, 2, 500);
-      return { kind: 'input', q: `Wie viele Bit sind ${fmt(B)} Byte?`, a: B * 8, unit: 'Bit', show: `${fmt(B * 8)} Bit`, steps: ['1 Byte = 8 Bit, also mal 8.', `${fmt(B)} · 8 = ${fmt(B * 8)} Bit`] };
+      return { kind: 'input', q: `Wie viele Bit sind <b>${fmt(B)} Byte</b>?`, hint: '1 Byte = 8 Bit', a: B * 8, unit: 'Bit', show: `${fmt(B * 8)} Bit`, steps: ['1 Byte = 8 Bit, also mal 8.', `${fmt(B)} · 8 = ${fmt(B * 8)} Bit`] };
     }
     if (v === 2) {
       const kb = ri(rand, 2, 900);
-      return { kind: 'input', q: `Wie viele Byte sind ${fmt(kb)} KB? (1 KB = 1000 Byte)`, a: kb * 1000, unit: 'Byte', show: `${fmt(kb * 1000)} Byte`, steps: [`${fmt(kb)} · 1000 = ${fmt(kb * 1000)} Byte`] };
+      return { kind: 'input', q: `Wie viele Byte sind <b>${fmt(kb)} KB</b>?`, hint: '1 KB = 1000 Byte', a: kb * 1000, unit: 'Byte', show: `${fmt(kb * 1000)} Byte`, steps: [`${fmt(kb)} · 1000 = ${fmt(kb * 1000)} Byte`] };
     }
     const bytes = ri(rand, 12, 950) * 10000;
     return {
-      kind: 'input', q: `Wie viele MB sind ${fmt(bytes)} Byte? (1 MB = 1 000 000 Byte, auf zwei Nachkommastellen)`, a: bytes / 1e6, tol: 0.006, unit: 'MB', show: `${fmt(bytes / 1e6, 2)} MB`,
+      kind: 'input', q: `Wie viele MB sind <b>${fmt(bytes)} Byte</b>?`, hint: '1 MB = 1 000 000 Byte · auf zwei Nachkommastellen', a: bytes / 1e6, tol: 0.006, unit: 'MB', show: `${fmt(bytes / 1e6, 2)} MB`,
       steps: [`${fmt(bytes)} : 1 000 000 = ${fmt(bytes / 1e6, 2)} MB`],
     };
   },
@@ -277,7 +277,7 @@ export const GEN = {
   colors(rand) {
     const d = pick(rand, [1, 2, 3, 4, 5, 6, 8, 10, 16, 24]);
     return {
-      kind: 'input', q: `Wie viele verschiedene Farben kann man mit einer Farbtiefe von ${d} Bit darstellen?`, a: 2 ** d, unit: 'Farben', show: `${fmt(2 ** d)} Farben`,
+      kind: 'input', q: `Farbtiefe: <b>${d} Bit</b><br>Wie viele Farben kann man darstellen?`, a: 2 ** d, unit: 'Farben', show: `${fmt(2 ** d)} Farben`,
       steps: ['Jedes Bit verdoppelt die Möglichkeiten: Anzahl Farben = 2^Farbtiefe (nicht 2 · Farbtiefe!).', `2^${d} = ${fmt(2 ** d)}`],
     };
   },
@@ -287,7 +287,7 @@ export const GEN = {
     do n = ri(rand, 3, 3000); while ((n & (n - 1)) === 0 && rand() < 0.7);
     const k = bitsFor(n);
     return {
-      kind: 'input', q: `Ein Bild soll mindestens ${fmt(n)} verschiedene Farben darstellen können. Welche Farbtiefe (in Bit) ist mindestens nötig?`, a: k, unit: 'Bit', show: `${k} Bit`,
+      kind: 'input', q: `Gewünscht: mindestens <b>${fmt(n)} Farben</b><br>Welche Farbtiefe (in Bit) ist mindestens nötig?`, a: k, unit: 'Bit', show: `${k} Bit`,
       steps: ['Suche die kleinste Zweierpotenz, die mindestens so groß ist.', `2^${k - 1} = ${fmt(2 ** (k - 1))} reicht nicht, 2^${k} = ${fmt(2 ** k)} reicht.`, `Also ${k} Bit.`],
     };
   },
@@ -296,7 +296,7 @@ export const GEN = {
     const ch = pick(rand, ['Rot', 'Grün', 'Blau']);
     const v = ri(rand, 1, 254);
     return {
-      kind: 'input', mode: 'bin', q: `Ein Pixel hat den ${ch}wert ${v}. Wie wird dieser Wert als 8-Bit-Binärzahl gespeichert?`, a: toBin(v, 8), show: toBin(v, 8),
+      kind: 'input', mode: 'bin', q: `${ch}wert: <b>${v}</b><br>Wie lautet er als 8-Bit-Binärzahl?`, hint: 'Vorne mit Nullen auf 8 Stellen auffüllen', a: toBin(v, 8), show: toBin(v, 8),
       steps: [...binSteps(v), `Mit führenden Nullen auf 8 Bit aufgefüllt: ${toBin(v, 8)}`],
     };
   },
@@ -305,7 +305,7 @@ export const GEN = {
     const vals = [0, 0, 0].map(() => pick(rand, [0, 0, 255, 255, 128, ri(rand, 1, 254)]));
     const code = vals.map(v => toBin(v, 8)).join(' ');
     return {
-      kind: 'input', mode: 'triple', q: `Ein Pixel ist mit 24 Bit gespeichert: <b class="mono">${code}</b>. Gib die Farbwerte als (R, G, B) an.`, a: vals, show: `(${vals.join(', ')})`,
+      kind: 'input', mode: 'triple', q: `Gespeichertes Pixel (24 Bit):<br><b class="mono">${code}</b><br>Wie lauten die Farbwerte (R, G, B)?`, hint: 'Je 8 Bit: erst Rot, dann Grün, dann Blau', a: vals, show: `(${vals.join(', ')})`,
       steps: ['Je 8 Bit gehören zu einer Farbe: erst Rot, dann Grün, dann Blau.', ...vals.map((v, k) => `${['R', 'G', 'B'][k]}: ${toBin(v, 8)} = ${v}`)],
     };
   },
@@ -322,7 +322,7 @@ export const GEN = {
       ['Magenta', [255, 0, 255], 0, 'Rotes und blaues Licht ergeben Magenta.'],
       ['ein mittleres Grau', [128, 128, 128], 2, 'Grau heißt: alle drei Werte gleich groß. Mittleres Grau liegt in der Mitte zwischen 0 und 255, also 127 oder 128.'],
     ]);
-    return { kind: 'input', mode: 'triple', q: `Gib die Farbwerte für <b>${name}</b> im RGB-Farbmodell als (R, G, B) an. Jeder Wert liegt zwischen 0 und 255.`, a, tol, show: `(${a.join(', ')})`, steps: [note] };
+    return { kind: 'input', mode: 'triple', q: `Welche RGB-Werte hat <b>${name}</b>?`, hint: 'Schreibweise (R, G, B), jeder Wert von 0 bis 255', a, tol, show: `(${a.join(', ')})`, steps: [note] };
   },
 
   filesizeByte(rand) {
@@ -331,7 +331,7 @@ export const GEN = {
     const h = ri(rand, 4, 50) * 2;
     const bits = fileBits(w, h, depth);
     return {
-      kind: 'input', q: `Ein Bild hat ${w} × ${h} Pixel und eine Farbtiefe von ${depth} Bit. Wie groß ist die unkomprimierte Datei in <b>Byte</b>?`, a: bits / 8, unit: 'Byte', show: `${fmt(bits / 8)} Byte`,
+      kind: 'input', q: `Bild: <b>${w} × ${h}</b> Pixel<br>Farbtiefe: <b>${depth} Bit</b><br>Wie groß ist die Datei in <b>Byte</b>?`, hint: 'unkomprimiert', a: bits / 8, unit: 'Byte', show: `${fmt(bits / 8)} Byte`,
       steps: [`Pixel: ${w} · ${h} = ${fmt(w * h)}`, `Bit: ${fmt(w * h)} · ${depth} = ${fmt(bits)} Bit`, `Byte: ${fmt(bits)} : 8 = ${fmt(bits / 8)} Byte`],
     };
   },
@@ -342,7 +342,7 @@ export const GEN = {
     const bits = fileBits(w, h, depth);
     const mb = bits / 8 / 1e6;
     return {
-      kind: 'input', q: `Ein Foto hat ${fmt(w)} × ${fmt(h)} Pixel und ${depth} Bit Farbtiefe. Wie groß ist die unkomprimierte Datei in MB? (1 MB = 1 000 000 Byte, auf eine Nachkommastelle)`, a: mb, tol: 0.06, unit: 'MB', show: `${fmt(mb, 1)} MB`,
+      kind: 'input', q: `Foto: <b>${fmt(w)} × ${fmt(h)}</b> Pixel<br>Farbtiefe: <b>${depth} Bit</b><br>Wie groß ist die Datei in <b>MB</b>?`, hint: 'unkomprimiert · 1 MB = 1 000 000 Byte · auf eine Nachkommastelle', a: mb, tol: 0.06, unit: 'MB', show: `${fmt(mb, 1)} MB`,
       steps: [`Pixel: ${fmt(w)} · ${fmt(h)} = ${fmt(w * h)}`, `Bit: ${fmt(w * h)} · ${depth} = ${fmt(bits)} Bit`, `Byte: ${fmt(bits)} : 8 = ${fmt(bits / 8)} Byte`, `MB: ${fmt(bits / 8)} : 1 000 000 ≈ ${fmt(mb, 1)} MB`],
     };
   },
@@ -369,7 +369,7 @@ export const GEN = {
       line = ok ? `Pixelanzahl: ${fmt(w)} · ${fmt(h)} = ${fmt(w * h)} Pixel` : `Pixelanzahl: ${fmt(w)} + ${fmt(h)} = ${fmt(w + h)} Pixel`;
       why = ok ? 'Richtig: Breite mal Höhe.' : `Falsch: Man muss Breite mal Höhe rechnen, nicht plus. Richtig: ${fmt(w * h)} Pixel.`;
     }
-    return { kind: 'choice', q: `Lisa hat gerechnet. Stimmt diese Zeile?<br><b>${line}</b>`, opts: ['Richtig', 'Falsch'], a: ok ? 0 : 1, why, fixed: true };
+    return { kind: 'choice', q: `Lisa hat gerechnet. Stimmt das?<br><b>${line}</b>`, opts: ['Richtig', 'Falsch'], a: ok ? 0 : 1, why, fixed: true };
   },
 
   swDecode(rand) {
@@ -377,7 +377,7 @@ export const GEN = {
     const px = randomImage(rand, w, h);
     const code = swEncode(w, h, px);
     return {
-      kind: 'draw', q: 'Zeichne das Bild zu diesem Code (1 = schwarz). Die ersten 3 Bit geben die Breite an, die nächsten 3 Bit die Höhe. Tippe die schwarzen Kästchen an.',
+      kind: 'draw', q: 'Zeichne das Bild zu diesem Code.', hint: 'Erste 3 Bit = Breite, nächste 3 Bit = Höhe, dann die Pixel. 1 = schwarz. Tippe die schwarzen Kästchen an.',
       fig: { code }, w, h, a: px,
       steps: [`Breite: ${code.slice(0, 3)} = ${w}, Höhe: ${code.slice(3, 6)} = ${h}`, `Danach zeilenweise je ${w} Bit: ${rowsText(w, px)}`],
     };
@@ -388,7 +388,7 @@ export const GEN = {
     const px = randomImage(rand, w, h);
     const code = swEncode(w, h, px);
     return {
-      kind: 'input', mode: 'bin', keepZeros: true, q: 'Schreibe den Binärcode zu diesem Bild (1 = schwarz). Erst 3 Bit für die Breite, dann 3 Bit für die Höhe, dann die Pixel Zeile für Zeile. Leerzeichen sind erlaubt.',
+      kind: 'input', mode: 'bin', keepZeros: true, q: 'Schreibe den Code zu diesem Bild.', hint: '3 Bit Breite, 3 Bit Höhe, dann Zeile für Zeile. 1 = schwarz. Leerzeichen erlaubt.',
       fig: { grid: { w, h, px } }, a: code, show: `${code.slice(0, 3)} ${code.slice(3, 6)} ${rowsText(w, px)}`,
       steps: [`Breite ${w} = ${toBin(w, 3)}, Höhe ${h} = ${toBin(h, 3)}`, `Zeilen von oben nach unten, jeweils von links nach rechts: ${rowsText(w, px)}`],
     };
@@ -402,7 +402,7 @@ export const GEN = {
     const bad = px.map((v, i) => (pos.includes(i) ? v ^ 1 : v));
     const shown = swEncode(w, h, bad);
     return {
-      kind: 'input', mode: 'bin', keepZeros: true, q: 'Der Code zu diesem Bild enthält <b>zwei Fehler</b>. Schreibe den richtigen Code auf.',
+      kind: 'input', mode: 'bin', keepZeros: true, q: 'Im Code zu diesem Bild stecken <b>zwei Fehler</b>.<br>Schreibe den richtigen Code.', hint: 'Erst Kopf prüfen, dann Zeile für Zeile vergleichen. Leerzeichen erlaubt.',
       fig: { grid: { w, h, px }, code: shown }, a: code, show: `${code.slice(0, 6)} ${rowsText(w, px)}`,
       steps: [
         `Kopf: ${toBin(w, 3)} ${toBin(h, 3)} (Breite ${w}, Höhe ${h}) stimmt.`,
@@ -417,7 +417,7 @@ export const GEN = {
     const px = randomImage(rand, w, h, 0.4);
     const blocks = rleEncode(px);
     return {
-      kind: 'draw', q: `Ein ${w}×${h}-Bild wurde mit Lauflängencodierung gespeichert (3-Bit-Blöcke, der erste Block zählt weiße Pixel). Zeichne es.`,
+      kind: 'draw', q: `Zeichne das <b>${w}×${h}</b>-Bild zu diesem Lauflängen-Code.`, hint: '3-Bit-Blöcke. Erster Block = weiße Pixel, dann abwechselnd schwarz, weiß …',
       fig: { code: blocks.join(' ') }, w, h, a: px,
       steps: [
         `Blöcke als Zahlen: ${blocks.map(b => `${b} = ${fromBin(b)}`).join(', ')}`,
@@ -433,7 +433,7 @@ export const GEN = {
     const blocks = rleEncode(px);
     const runs = rleRuns(px);
     return {
-      kind: 'input', mode: 'bin', keepZeros: true, q: 'Codiere dieses Bild mit Lauflängencodierung: 3-Bit-Blöcke, der erste Block zählt weiße Pixel. Zeilen werden aneinandergehängt. Leerzeichen sind erlaubt.',
+      kind: 'input', mode: 'bin', keepZeros: true, q: 'Schreibe den Lauflängen-Code zu diesem Bild.', hint: '3-Bit-Blöcke. Erster Block = weiße Pixel. Zeilen hängen aneinander. Leerzeichen erlaubt.',
       fig: { grid: { w, h, px } }, a: blocks.join(''), show: blocks.join(' '),
       steps: [
         'Lies das Bild zeilenweise als eine lange Reihe und zähle, wie viele gleiche Pixel aufeinander folgen.',
@@ -451,7 +451,7 @@ export const GEN = {
     const c = blocks.length * 3, o = w * h;
     const pct = Math.round((c / o) * 100);
     return {
-      kind: 'input', q: `Dieses ${w}×${h}-Bild wurde mit Lauflängencodierung gespeichert: <b class="mono">${blocks.join(' ')}</b>. Wie groß ist der komprimierte Code im Vergleich zur Codierung mit 1 Bit pro Pixel? Gib den Anteil in Prozent an (ganze Zahl).`,
+      kind: 'input', q: `Lauflängen-Code: <b class="mono">${blocks.join(' ')}</b><br>Wie viel Prozent der Größe ohne Kompression (1 Bit pro Pixel) ist das?`, hint: 'Ganze Zahl. Ohne Kompression: Breite · Höhe Bit.',
       fig: { grid: { w, h, px } }, a: (c / o) * 100, tol: 1, unit: '%', show: `${pct} %`,
       steps: [`Ohne Kompression: ${w} · ${h} = ${o} Bit`, `Mit Lauflänge: ${blocks.length} Blöcke · 3 Bit = ${c} Bit`, `Anteil: ${c} : ${o} = ${fmt(c / o, 2)} ≈ ${pct} %. Man spart also ${100 - pct} %.`],
     };
@@ -475,10 +475,10 @@ export const GEN = {
     const opts = shuffle([right, ...cands.slice(0, 2)], rand);
     return {
       kind: 'choice',
-      q: 'Regel: (1) Weiße Pixel bleiben weiß. (2) Ein schwarzes Pixel bleibt nur schwarz, wenn sein oberer <b>und</b> sein unterer Nachbar schwarz sind, sonst wird es weiß. Welches Bild entsteht aus dem Original?',
+      q: 'Welches Bild entsteht aus dem Original?', hint: 'Regel: Weiß bleibt weiß. Schwarz bleibt nur schwarz, wenn oben <b>und</b> unten auch schwarz ist.',
       fig: { grid: { w, h, px }, label: 'Original' },
       opts: opts.map(p => ({ fig: { grid: { w, h, px: p } } })), a: opts.indexOf(right), fixed: true,
-      why: 'Waagerechte Linien verschwinden ganz, weil darüber und darunter Weiß ist. Senkrechte Linien werden oben und unten je ein Pixel kürzer. Zurückholen kann man das Original nicht: Verschiedene Bilder können nach der Regel gleich aussehen, die gelöschten Pixel sind einfach weg.',
+      why: '<b>Waagerecht:</b> verschwindet, weil oben und unten Weiß ist.<br><b>Senkrecht:</b> oben und unten je ein Pixel kürzer.<br><b>Nicht umkehrbar:</b> Gelöschte Pixel sind weg, verschiedene Originale ergeben dasselbe Bild.',
     };
   },
 };

@@ -1,7 +1,8 @@
 // Lerninhalte: Themen, Erklärungen, Merksätze, Übungen. Reine Daten, kein DOM.
 // Texte dürfen einfaches HTML enthalten (<b>, <sup>). Merksätze sind ein Entwurf und mit dem Heft abzugleichen.
 //
-// Topic:    { id, title, short, learn: [{ h, p: [Absätze], ex?: Beispiel }], tool?, merk: [..], exercises: [..] }
+// Topic:    { id, title, short, tldr: [das Wichtigste], learn: [Abschnitt], tool?, merk: [..], exercises: [..] }
+// Abschnitt: { h, key?: Kernsatz, list?: [Stichpunkte], steps?: [Schritte], warn?: typischer Fehler, ex?: Beispiel, more?: [aufklappbar] }
 // Übung:    { id, title, items?: [Aufgabe], gens?: [[Generator, Anzahl]], pick?: [[Übungs-ID, Anzahl]], mix?: true }
 // Aufgabe:  { kind: 'choice', q, opts, a, why }  (weitere Arten erzeugen die Generatoren in model.js)
 
@@ -13,20 +14,26 @@ export const TOPICS = [
     id: 'eva',
     title: 'Bildbearbeitung und EVA',
     short: 'Eingabe, Verarbeitung, Ausgabe',
+    tldr: ['Digitale Bilder sind Zahlen. Ein Computer kann sie verändern.', 'EVA = <b>E</b>ingabe → <b>V</b>erarbeitung → <b>A</b>usgabe, oft auch noch Speichern.'],
     learn: [
-      { h: 'Was ist digitale Bildbearbeitung?', p: [
-        'Digitale Bilder bestehen aus Zahlen. Ein Computer kann diese Zahlen verändern: aufhellen, zuschneiden, Farben ändern, Rote Augen entfernen, Gesichter erkennen.',
-        'Man unterscheidet grob drei Bereiche: <b>Bilder erzeugen</b> (fotografieren, scannen, am Computer zeichnen), <b>Bilder bearbeiten</b> (verändern, verbessern, verfremden) und <b>Bilder auswerten</b> (der Computer erkennt etwas im Bild, z. B. ein Gesicht, ein Nummernschild, einen Tumor auf einem Röntgenbild).',
+      { h: 'Drei Bereiche', key: 'Bilder erzeugen, bearbeiten, auswerten.', list: [
+        '<b>Erzeugen:</b> fotografieren, scannen, zeichnen',
+        '<b>Bearbeiten:</b> heller machen, zuschneiden, Filter drauf',
+        '<b>Auswerten:</b> Der Computer erkennt etwas im Bild, z. B. ein Gesicht oder ein Nummernschild.',
       ] },
-      { h: 'Das EVA-Prinzip', p: [
-        'Jeder Computer arbeitet nach dem gleichen Muster: <b>E</b>ingabe, <b>V</b>erarbeitung, <b>A</b>usgabe.',
-        '<b>Eingabe:</b> Daten kommen in den Computer, z. B. über Kamera, Scanner, Maus, Tastatur, Touchscreen.',
-        '<b>Verarbeitung:</b> Ein Programm rechnet mit den Daten, z. B. ein Filter macht das Bild heller.',
-        '<b>Ausgabe:</b> Das Ergebnis kommt heraus, z. B. auf dem Bildschirm, über einen Drucker oder einen Beamer.',
-        'Oft kommt noch <b>Speichern</b> dazu (EVA-S): Das Bild wird als Datei abgelegt, z. B. auf der Festplatte oder in der Cloud.',
-      ], ex: 'Handyfoto mit Filter: Kamera nimmt auf (E), App legt den Filter drüber (V), Display zeigt das Ergebnis (A), Foto landet in der Galerie (S).' },
-      { h: 'Wo wird Bildverarbeitung eingesetzt?', p: [
-        'Medizin (Röntgen, MRT), Verkehr (Blitzer, Nummernschilderkennung, selbstfahrende Autos), Handy (Gesichtsentsperrung, Porträtmodus), Industrie (Qualitätskontrolle am Fließband), Wetter und Raumfahrt (Satellitenbilder), Social Media (Filter), Sicherheit (Videoüberwachung).',
+      { h: 'Das EVA-Prinzip', key: 'Jeder Computer arbeitet so: Eingabe → Verarbeitung → Ausgabe.', list: [
+        '<b>E</b>ingabe: Kamera, Scanner, Maus, Tastatur, Touchscreen',
+        '<b>V</b>erarbeitung: Ein Programm rechnet, z. B. ein Filter.',
+        '<b>A</b>usgabe: Bildschirm, Drucker, Beamer',
+        'Oft dazu: <b>S</b>peichern auf Festplatte oder in der Cloud (EVA-S)',
+      ], ex: 'Handyfoto mit Filter: Kamera (E) → App legt Filter drüber (V) → Display zeigt es (A) → Foto in der Galerie (S)' },
+      { h: 'Wo kommt das vor?', list: [
+        'Medizin: Röntgen, MRT',
+        'Verkehr: Blitzer, selbstfahrende Autos',
+        'Handy: Gesichtsentsperrung, Porträtmodus',
+        'Industrie: Kontrolle am Fließband',
+        'Wetter: Satellitenbilder',
+        'Social Media: Filter',
       ] },
     ],
     merk: [
@@ -59,25 +66,26 @@ export const TOPICS = [
     id: 'pixel',
     title: 'Pixel und Auflösung',
     short: 'Pixel, Subpixel, dpi, Druckgröße',
+    tldr: ['Ein Bild besteht aus Pixeln. <b>Pixelanzahl = Breite · Höhe</b>.', 'Druckgröße: <b>Pixel : dpi = Zoll</b>, dann <b>· 2,54 = cm</b>.'],
     learn: [
-      { h: 'Pixel und Subpixel', p: [
-        'Ein digitales Bild besteht aus vielen kleinen Quadraten, den <b>Pixeln</b> (Bildpunkten). Jedes Pixel hat genau eine Farbe.',
-        'Auf einem Bildschirm besteht jedes Pixel aus drei winzigen Lämpchen, den <b>Subpixeln</b>: Rot, Grün und Blau. Je nachdem, wie hell sie leuchten, sieht unser Auge eine andere Farbe.',
+      { h: 'Pixel und Subpixel', key: 'Ein Pixel ist ein winziges Quadrat mit genau einer Farbe.', list: [
+        'Auf dem Bildschirm hat jedes Pixel 3 <b>Subpixel</b>: Rot, Grün, Blau.',
+        'Je nachdem, wie hell sie leuchten, sehen wir eine andere Farbe.',
       ] },
-      { h: 'Absolute Auflösung', p: [
-        'Die <b>absolute Auflösung</b> gibt an, wie viele Pixel ein Bild breit und hoch ist, z. B. 1920 × 1080.',
-        'Die <b>Pixelanzahl</b> ist Breite mal Höhe.',
-      ], ex: '1920 × 1080 Pixel: 1920 · 1080 = 2 073 600 Pixel, also etwa 2 Megapixel.' },
-      { h: 'Relative Auflösung (Bilddichte): dpi und ppi', p: [
-        'Die <b>relative Auflösung</b> sagt, wie dicht die Pixel liegen: wie viele Pixel auf einen Zoll (inch) kommen. <b>1 Zoll = 2,54 cm.</b>',
-        '<b>ppi</b> (pixels per inch) benutzt man für Bildschirme und Bilddateien, <b>dpi</b> (dots per inch) für Drucker und Scanner. Gemeint ist in beiden Fällen: Punkte pro Zoll.',
-        'Je höher die Bilddichte, desto feiner und schärfer wirkt das Bild, aber desto kleiner wird der Ausdruck bei gleicher Pixelzahl.',
+      { h: 'Absolute Auflösung', key: 'Wie viele Pixel breit × hoch? Zum Beispiel 1920 × 1080.', list: [
+        '<b>Pixelanzahl = Breite · Höhe</b>',
+      ], ex: '1920 · 1080 = 2 073 600 Pixel, also etwa 2 Megapixel' },
+      { h: 'Relative Auflösung (Bilddichte)', key: 'Wie viele Pixel kommen auf 1 Zoll?', list: [
+        '<b>1 Zoll = 2,54 cm</b>',
+        '<b>ppi</b> = pixels per inch: Bildschirm, Bilddatei',
+        '<b>dpi</b> = dots per inch: Drucker, Scanner',
+        'Mehr dpi = schärfer, aber kleinerer Ausdruck',
       ] },
-      { h: 'Druckgröße berechnen', p: [
-        '<b>Pixel : dpi = Größe in Zoll.</b> Danach mal 2,54, dann hast du cm.',
-        'Achtung, typischer Fehler: Pixel : dpi ist noch nicht in cm!',
-        'Umgekehrt: Zoll · dpi = nötige Pixel.',
-      ], ex: '1920 Pixel bei 300 dpi: 1920 : 300 = 6,4 Zoll. 6,4 · 2,54 ≈ 16,3 cm.' },
+      { h: 'Druckgröße berechnen', steps: [
+        'Pixel : dpi = Größe in <b>Zoll</b>',
+        'Zoll · 2,54 = Größe in <b>cm</b>',
+      ], warn: 'Pixel : dpi ist noch <b>nicht</b> cm!', ex: '1920 : 300 = 6,4 Zoll → 6,4 · 2,54 ≈ 16,3 cm',
+      more: ['Umgekehrt: Zoll · dpi = nötige Pixel. Beispiel: 4 Zoll bei 300 dpi brauchen 1200 Pixel.'] },
     ],
     merk: [
       'Ein Pixel ist der kleinste Bildpunkt eines digitalen Bildes. Auf dem Bildschirm besteht es aus drei Subpixeln: Rot, Grün und Blau.',
@@ -105,26 +113,32 @@ export const TOPICS = [
     title: 'Das Binärsystem',
     short: 'Bit, Byte, Umrechnen',
     tool: 'bits',
+    tldr: ['Computer kennen nur 0 und 1. Eine Stelle = 1 Bit. <b>8 Bit = 1 Byte</b>.', 'Stellenwerte von rechts: <b>1, 2, 4, 8, 16, 32, 64, 128</b> …'],
     learn: [
-      { h: 'Warum binär?', p: [
-        'Ein Computer kennt nur zwei Zustände: Strom an oder aus. Das schreibt man als <b>1</b> und <b>0</b>.',
-        'Eine einzelne 0 oder 1 heißt <b>Bit</b>. <b>8 Bit = 1 Byte.</b>',
-        'Mit n Bit kann man 2<sup>n</sup> verschiedene Werte darstellen. Mit 1 Bit: 2, mit 2 Bit: 4 (00, 01, 10, 11), mit 8 Bit: 256.',
+      { h: 'Bit und Byte', key: 'Strom an = 1, Strom aus = 0.', list: [
+        'Eine 0 oder 1 heißt <b>Bit</b>.',
+        '<b>8 Bit = 1 Byte</b>',
+        'Mit n Bit gibt es <b>2<sup>n</sup></b> Möglichkeiten. Beispiel 2 Bit: 00, 01, 10, 11, also 4.',
       ] },
-      { h: 'Zweierpotenzen auswendig', p: [
-        '2<sup>0</sup>=1, 2<sup>1</sup>=2, 2<sup>2</sup>=4, 2<sup>3</sup>=8, 2<sup>4</sup>=16, 2<sup>5</sup>=32, 2<sup>6</sup>=64, 2<sup>7</sup>=128, 2<sup>8</sup>=256, 2<sup>9</sup>=512, 2<sup>10</sup>=1024.',
-        'Trick: immer verdoppeln.',
+      { h: 'Zweierpotenzen', key: 'Immer verdoppeln!', list: [
+        '<span class="mono">1 · 2 · 4 · 8 · 16 · 32 · 64 · 128 · 256 · 512 · 1024</span>',
+        'Das sind 2<sup>0</sup> bis 2<sup>10</sup>. Auswendig lernen!',
       ] },
-      { h: 'Binär → Dezimal', p: [
-        'Jede Stelle hat einen Wert. Von rechts: 1, 2, 4, 8, 16, 32, 64, 128 … Addiere die Werte der Stellen, an denen eine 1 steht.',
-      ], ex: '101101: 32 + 0 + 8 + 4 + 0 + 1 = 45' },
-      { h: 'Dezimal → Binär', p: [
-        'Suche die größte Zweierpotenz, die in die Zahl passt. Zieh sie ab. Mach mit dem Rest weiter, bis 0 übrig ist. Dann schreibst du bei jeder benutzten Zweierpotenz eine 1, sonst eine 0.',
-      ], ex: '45 = 32 + 8 + 4 + 1. Stellen 32 16 8 4 2 1 → 1 0 1 1 0 1, also 101101.' },
-      { h: 'Größere Einheiten', p: [
-        '1 Byte = 8 Bit. 1 KB (Kilobyte) = 1000 Byte, 1 MB (Megabyte) = 1000 KB = 1 000 000 Byte, 1 GB = 1000 MB.',
-        'Hinweis: Manchmal rechnet man mit 1024 statt 1000 (dann heißt es eigentlich KiB, MiB). Nimm, was ihr im Unterricht benutzt habt.',
-      ] },
+      { h: 'Binär → Dezimal', steps: [
+        'Stellenwerte über die Ziffern schreiben: von rechts 1, 2, 4, 8 …',
+        'Nur die Stellen mit einer <b>1</b> zusammenzählen.',
+      ], ex: '101101 → 32 + 8 + 4 + 1 = 45' },
+      { h: 'Dezimal → Binär', steps: [
+        'Größte Zweierpotenz suchen, die reinpasst.',
+        'Abziehen.',
+        'Mit dem Rest weitermachen, bis 0 übrig ist.',
+        'Benutzte Stellen = 1, alle anderen = 0.',
+      ], ex: '45 = 32 + 8 + 4 + 1 → Stellen 32 16 8 4 2 1 → 1 0 1 1 0 1' },
+      { h: 'Größere Einheiten', list: [
+        '1 KB = 1000 Byte',
+        '1 MB = 1000 KB = 1 000 000 Byte',
+        '1 GB = 1000 MB',
+      ], more: ['Manchmal wird mit 1024 statt 1000 gerechnet (KiB, MiB). Nimm, was ihr im Unterricht benutzt habt.'] },
     ],
     merk: [
       'Computer speichern alle Informationen mit nur zwei Zuständen: 0 und 1. Eine Stelle heißt Bit.',
@@ -153,17 +167,22 @@ export const TOPICS = [
     title: 'Schwarz-Weiß-Bilder codieren',
     short: '1 Bit pro Pixel, Breite und Höhe',
     tool: 'pixel',
+    tldr: ['Schwarz-Weiß: <b>1 Bit pro Pixel</b>. 1 = schwarz, 0 = weiß.', 'Code = <b>3 Bit Breite + 3 Bit Höhe + Pixel</b> Zeile für Zeile.'],
     learn: [
-      { h: 'Ein Bit pro Pixel', p: [
-        'Bei einem Schwarz-Weiß-Bild gibt es nur zwei Farben. Dafür reicht ein Bit pro Pixel: <b>1 = schwarz, 0 = weiß</b> (so bei euch in der Probe-KA; achte darauf, was in der Aufgabe steht).',
-        'Die Pixel werden <b>Zeile für Zeile</b> gelesen: oben links beginnen, nach rechts, dann die nächste Zeile darunter.',
+      { h: '1 Bit pro Pixel', key: 'Nur zwei Farben, also reicht ein Bit.', list: [
+        '<b>1 = schwarz, 0 = weiß</b> (wie in eurer Probe-KA; lies trotzdem immer die Aufgabe)',
+        'Reihenfolge wie beim Lesen: oben links anfangen, nach rechts, dann die nächste Zeile.',
       ] },
-      { h: 'Breite und Höhe im Code', p: [
-        'Damit man weiß, wo eine Zeile endet, stehen Breite und Höhe vorne im Code. Bei euch: <b>die ersten 3 Bit = Breite, die nächsten 3 Bit = Höhe</b>, danach die Pixel.',
-        'Mit 3 Bit geht das nur bis 7 (111). Für größere Bilder bräuchte man mehr Bit.',
-      ], ex: 'Ein Herz, 5 breit und 5 hoch: 101 101 | 01010 11111 11111 01110 00100' },
-      { h: 'Fehler finden', p: [
-        'Zeichne das Bild ins Raster und vergleiche Zeile für Zeile mit dem Code. Prüfe auch den Kopf: Stimmen Breite und Höhe? Zählt die Anzahl der Pixelbits (Breite · Höhe)?',
+      { h: 'Aufbau des Codes', steps: [
+        '3 Bit: <b>Breite</b>',
+        '3 Bit: <b>Höhe</b>',
+        'Danach die Pixel, Zeile für Zeile',
+      ], ex: '101 101 | 01010 11111 11111 01110 00100<br>Breite 5, Höhe 5: ein Herz',
+      more: ['Mit 3 Bit kommt man nur bis 7 (111). Größere Bilder bräuchten mehr Bit.'] },
+      { h: 'Fehler finden', steps: [
+        'Kopf prüfen: Stimmen Breite und Höhe?',
+        'Den Rest in Zeilen zerlegen, jede Zeile so lang wie die Breite.',
+        'Zeile für Zeile mit dem Bild vergleichen.',
       ] },
     ],
     merk: [
@@ -183,26 +202,34 @@ export const TOPICS = [
     title: 'Farbtiefe und Farbräume',
     short: 'Farbanzahl, RGB, CMY(K)',
     tool: 'rgb',
+    tldr: ['<b>Farben = 2<sup>Farbtiefe</sup></b>, nicht 2 · Farbtiefe!', 'RGB = Licht, alles an = Weiß. CMY = Farbe, mehr Farbe = dunkler.'],
     learn: [
-      { h: 'Farbtiefe', p: [
-        'Die <b>Farbtiefe</b> gibt an, wie viele Bit für ein Pixel benutzt werden. Ein <b>Farbton</b> ist eine der Farben, die ein Pixel annehmen kann.',
-        '<b>Anzahl der Farben = 2<sup>Farbtiefe</sup>.</b> Nicht 2 · Farbtiefe! Jedes zusätzliche Bit verdoppelt die Anzahl.',
-        '1 Bit: 2 Farben (Schwarz-Weiß). 8 Bit: 256 Farben. 24 Bit: 2<sup>24</sup> = 16 777 216 Farben („True Color“, je 8 Bit für Rot, Grün und Blau).',
-      ] },
-      { h: 'Welche Farbtiefe brauche ich?', p: [
-        'Suche die kleinste Zweierpotenz, die mindestens so groß ist wie die gewünschte Farbanzahl.',
-      ], ex: 'Mindestens 1000 Farben: 2^9 = 512 reicht nicht, 2^10 = 1024 reicht. Also 10 Bit.' },
-      { h: 'RGB: additive Farbmischung (Licht)', p: [
-        'Bildschirme, Beamer und Handydisplays mischen <b>Licht</b> aus Rot, Grün und Blau. Licht wird addiert: Je mehr Licht, desto heller.',
-        'Ausgangspunkt ist Schwarz (alles aus). Alle drei voll ergibt <b>Weiß</b>.',
-        'Rot + Grün = Gelb, Grün + Blau = Cyan, Rot + Blau = Magenta.',
-        'Jede Farbe hat einen Wert von 0 bis 255 (8 Bit). Schreibweise (R, G, B): Weiß (255, 255, 255), Schwarz (0, 0, 0), Gelb (255, 255, 0), mittleres Grau (128, 128, 128).',
-      ] },
-      { h: 'CMY(K): subtraktive Farbmischung (Farbe auf Papier)', p: [
-        'Drucker benutzen <b>Farbe</b>: Cyan, Magenta und Gelb (Yellow). Farbe schluckt Licht, sie zieht also etwas vom weißen Licht ab (subtrahiert).',
-        'Ausgangspunkt ist weißes Papier. <b>Je höher die Farbwerte, desto dunkler</b> die Mischfarbe.',
-        'Cyan + Magenta = Blau, Magenta + Gelb = Rot, Cyan + Gelb = Grün. Alle drei sollten Schwarz ergeben, in der Praxis wird es aber nur ein schmutziges Dunkelbraun.',
-        'Deshalb gibt es zusätzlich Schwarz: <b>K</b> wie Key (die Schwarz-Druckplatte). So entsteht <b>CMYK</b>. Das spart außerdem teure Farbe.',
+      { h: 'Farbtiefe', key: 'Farbtiefe = Anzahl Bit pro Pixel.', list: [
+        '<b>Anzahl Farben = 2<sup>Farbtiefe</sup></b>',
+        'Jedes Bit mehr: doppelt so viele Farben',
+        '1 Bit → 2 Farben (Schwarz-Weiß)',
+        '8 Bit → 256 Farben',
+        '24 Bit → 16 777 216 Farben („True Color“)',
+      ], warn: '2 · 8 = 16 ist falsch! Richtig: 2<sup>8</sup> = 256.',
+      more: ['Ein <b>Farbton</b> ist eine der Farben, die ein Pixel annehmen kann.'] },
+      { h: 'Welche Farbtiefe brauche ich?', key: 'Kleinste Zweierpotenz suchen, die groß genug ist.',
+        ex: 'Mindestens 1000 Farben: 2<sup>9</sup> = 512 ist zu wenig, 2<sup>10</sup> = 1024 reicht → 10 Bit' },
+      { h: 'RGB: Licht mischen (additiv)', key: 'Bildschirm, Beamer, Handy', list: [
+        'Start: Schwarz (alles aus)',
+        'Alle drei voll an: <b>Weiß</b>',
+        'Rot + Grün = Gelb',
+        'Grün + Blau = Cyan',
+        'Rot + Blau = Magenta',
+        'Jeder Wert von 0 bis 255, Schreibweise (R, G, B)',
+      ], ex: 'Weiß (255, 255, 255) · Schwarz (0, 0, 0) · Gelb (255, 255, 0) · Grau (128, 128, 128)' },
+      { h: 'CMY(K): Farbe mischen (subtraktiv)', key: 'Drucker. Farbe schluckt Licht.', list: [
+        'Start: weißes Papier',
+        '<b>Mehr Farbe = dunkler</b>',
+        'Cyan + Magenta = Blau',
+        'Magenta + Gelb = Rot',
+        'Cyan + Gelb = Grün',
+        'Alle drei: sollte Schwarz sein, ist in echt aber nur Dunkelbraun.',
+        'Darum gibt es <b>K = Key = Schwarz</b> extra. Zusammen: <b>CMYK</b>.',
       ] },
     ],
     merk: [
@@ -233,21 +260,23 @@ export const TOPICS = [
     id: 'codieren',
     title: 'Farbige Bilder und Dateigröße',
     short: 'RGB binär, Dateigröße berechnen',
+    tldr: ['Bei 24 Bit: jedes Pixel = <b>3 Byte</b> (Rot, Grün, Blau).', 'Dateigröße: <b>Breite · Höhe · Farbtiefe = Bit</b>, dann <b>: 8 = Byte</b>.'],
     learn: [
-      { h: 'Ein farbiges Pixel speichern', p: [
-        'Bei 24 Bit Farbtiefe bekommt jedes Pixel 3 Byte: 1 Byte für Rot, 1 Byte für Grün, 1 Byte für Blau. Jeder Wert liegt zwischen 0 und 255.',
-        'Jeder Wert wird als 8-Bit-Binärzahl gespeichert, mit führenden Nullen aufgefüllt.',
+      { h: 'Ein farbiges Pixel speichern', key: '24 Bit = 3 × 8 Bit: Rot, Grün, Blau.', list: [
+        'Jeder Wert liegt zwischen 0 und 255.',
+        'Jeder Wert wird als 8-Bit-Binärzahl gespeichert, vorne mit Nullen aufgefüllt.',
       ], ex: 'Orange (255, 128, 0) → 11111111 10000000 00000000' },
-      { h: 'Dateigröße eines unkomprimierten Bildes', p: [
-        '<b>1.</b> Pixelanzahl = Breite · Höhe',
-        '<b>2.</b> Bit = Pixelanzahl · Farbtiefe',
-        '<b>3.</b> Byte = Bit : 8',
-        '<b>4.</b> Bei Bedarf weiter: : 1000 = KB, : 1 000 000 = MB',
-        'Typischer Fehler: Pixel · Farbtiefe ergibt <b>Bit</b>, nicht Byte. Das Teilen durch 8 nicht vergessen!',
-      ], ex: '1920 × 1080, 24 Bit: 2 073 600 · 24 = 49 766 400 Bit. : 8 = 6 220 800 Byte ≈ 6,2 MB.' },
-      { h: 'Zusammenhang Farbtiefe, Farbanzahl, Speicher', p: [
-        'Mehr Farbtiefe heißt: mehr Farben, aber auch mehr Speicher. Die Dateigröße wächst im gleichen Verhältnis wie die Farbtiefe: 24 Bit braucht dreimal so viel Platz wie 8 Bit.',
-        'Die Farbanzahl wächst dagegen viel schneller: 8 Bit = 256 Farben, 24 Bit = über 16 Millionen.',
+      { h: 'Dateigröße berechnen', steps: [
+        'Pixel = Breite · Höhe',
+        'Bit = Pixel · Farbtiefe',
+        'Byte = Bit : 8',
+        'MB = Byte : 1 000 000',
+      ], warn: 'Pixel · Farbtiefe ergibt <b>Bit</b>, nicht Byte. Durch 8 teilen nicht vergessen!',
+      ex: '1920 · 1080 = 2 073 600 Pixel<br>· 24 = 49 766 400 Bit<br>: 8 = 6 220 800 Byte ≈ 6,2 MB' },
+      { h: 'Was hängt wie zusammen?', list: [
+        'Doppelte Farbtiefe → <b>doppelte</b> Dateigröße',
+        'Die Farbanzahl wächst viel schneller: 8 Bit = 256, 24 Bit = 16,7 Mio.',
+        'Doppelte Breite und doppelte Höhe → <b>vierfache</b> Pixelzahl',
       ] },
     ],
     merk: [
@@ -274,28 +303,34 @@ export const TOPICS = [
     title: 'Bildkompression',
     short: 'verlustfrei, verlustbehaftet, Lauflänge',
     tool: 'pixel',
+    tldr: ['<b>Verlustfrei:</b> Original kommt exakt zurück. <b>Verlustbehaftet:</b> viel kleiner, aber Infos sind weg.', '<b>Lauflänge:</b> zählen, wie viele gleiche Pixel hintereinander kommen. Start mit Weiß.'],
     learn: [
-      { h: 'Warum komprimieren?', p: [
-        'Unkomprimierte Bilder sind riesig (ein Handyfoto hat schnell 30 MB). Komprimierte Dateien brauchen weniger Speicher und lassen sich schneller verschicken und laden.',
+      { h: 'Warum komprimieren?', list: [
+        'Unkomprimierte Bilder sind riesig.',
+        'Komprimiert: weniger Speicher, schneller verschicken und laden.',
       ] },
-      { h: 'Verlustfrei und verlustbehaftet', p: [
-        '<b>Verlustfrei:</b> Die Daten werden nur geschickter aufgeschrieben. Das Original kann <b>exakt</b> wiederhergestellt werden. Dafür bleiben die Dateien oft relativ groß. Beispiele: Lauflängencodierung, PNG, GIF.',
-        '<b>Verlustbehaftet:</b> Informationen, die man kaum sieht, werden weggeworfen. Die Dateien werden meist <b>deutlich kleiner</b>, aber die Qualität kann sichtbar schlechter werden. Das Original kann <b>nicht</b> zurückgewonnen werden. Beispiel: JPEG.',
+      { h: 'Zwei Arten', list: [
+        '<b>Verlustfrei:</b> Original exakt wiederherstellbar. Dateien bleiben oft relativ groß. Beispiele: Lauflänge, PNG, GIF.',
+        '<b>Verlustbehaftet:</b> Unwichtige Details werden weggeworfen. Datei deutlich kleiner, Qualität kann schlechter werden. Original <b>nicht</b> zurückholbar. Beispiel: JPEG.',
       ] },
-      { h: 'Lauflängencodierung (RLE)', p: [
-        'Statt jedes Pixel einzeln zu speichern, zählt man, wie viele gleiche Pixel <b>hintereinander</b> kommen. Das Bild wird dabei zeilenweise als eine lange Reihe gelesen.',
-        'Bei euch: <b>3-Bit-Blöcke</b>, der <b>erste Block zählt weiße Pixel</b>, dann abwechselnd schwarz, weiß, schwarz …',
-        'Beginnt das Bild mit Schwarz, ist der erste Block 000 (null weiße Pixel).',
-        'Mit 3 Bit kann man höchstens 7 zählen. Ein Lauf von z. B. 9 weißen Pixeln wird geschrieben als 111 (7 weiß), 000 (0 schwarz), 010 (2 weiß).',
-      ], ex: '111 100 010 100 010 100 111 heißt: 7 weiß, 4 schwarz, 2 weiß, 4 schwarz, 2 weiß, 4 schwarz, 7 weiß. Bei 6×5 Pixeln ergibt das einen schwarzen Block in der Mitte.' },
-      { h: 'Kompressionsgrad', p: [
-        'Vergleiche die Größe des komprimierten Codes mit der Größe ohne Kompression (1 Bit pro Pixel).',
-        'Beispiel oben: 7 Blöcke · 3 Bit = 21 Bit statt 6 · 5 = 30 Bit. 21 : 30 = 0,7, also <b>70 %</b> der ursprünglichen Größe. Man spart 30 %.',
-        'Lauflänge lohnt sich bei großen einfarbigen Flächen. Bei unruhigen Bildern kann der Code sogar länger werden als das Original.',
-      ] },
-      { h: 'Verlustbehaftet: Was geht verloren?', p: [
-        'Beispiel einer einfachen Regel: Ein schwarzes Pixel bleibt nur schwarz, wenn sein oberer <b>und</b> unterer Nachbar schwarz sind. Dann verschwinden waagerechte Linien ganz, senkrechte werden oben und unten kürzer.',
-        'Zurück geht es nicht: Aus dem Ergebnis kann man nicht wissen, wo vorher schwarze Pixel waren. Mehrere verschiedene Originale führen zum gleichen Ergebnis.',
+      { h: 'Lauflängencodierung', key: 'Statt jedes Pixel einzeln: zählen, wie viele gleiche hintereinander kommen.', steps: [
+        'Bild zeilenweise als eine lange Reihe lesen.',
+        'Erster Block = Anzahl <b>weiße</b> Pixel.',
+        'Dann abwechselnd schwarz, weiß, schwarz …',
+        'Jede Anzahl als 3-Bit-Zahl schreiben.',
+      ], ex: '111 100 010 100 010 100 111<br>= 7 weiß, 4 schwarz, 2 weiß, 4 schwarz, 2 weiß, 4 schwarz, 7 weiß',
+      more: ['Beginnt das Bild schwarz? Dann ist der erste Block 000 (null weiße).', 'Mehr als 7 gleiche hintereinander? 3 Bit reichen nur bis 7. Dann so: 111 (7 weiß), 000 (0 schwarz), danach der Rest weiß.'] },
+      { h: 'Kompressionsgrad', steps: [
+        'Ohne Kompression: Breite · Höhe Bit',
+        'Mit Lauflänge: Anzahl Blöcke · 3 Bit',
+        'Mit geteilt durch ohne, in Prozent',
+      ], ex: '7 Blöcke · 3 = 21 Bit statt 6 · 5 = 30 Bit<br>21 : 30 = 70 %. Ersparnis: 30 %.',
+      more: ['Lohnt sich bei großen einfarbigen Flächen. Bei unruhigen Bildern kann der Code sogar länger werden als das Original.'] },
+      { h: 'Was geht verloren?', key: 'Gelöschte Pixel sind weg. Für immer.', list: [
+        'Beispielregel: Schwarz bleibt nur, wenn oben <b>und</b> unten auch schwarz ist.',
+        'Waagerechte Linien verschwinden.',
+        'Senkrechte Linien werden oben und unten kürzer.',
+        'Zurück geht nicht: Verschiedene Originale ergeben dasselbe Ergebnis.',
       ] },
     ],
     merk: [
@@ -326,18 +361,40 @@ export const TOPICS = [
     id: 'formate',
     title: 'Bildformate',
     short: 'JPEG, PNG, GIF, BMP, TIFF',
+    tldr: ['<b>JPEG</b> = Fotos, <b>PNG</b> = Logos mit Transparenz, <b>GIF</b> = Animation (256 Farben).', '<b>BMP</b> = unkomprimiert und riesig, <b>TIFF</b> = Druck in bester Qualität.'],
     learn: [
-      { h: 'Die fünf Formate', p: [
-        '<b>JPEG / JPG</b> (Joint Photographic Experts Group): verlustbehaftet, 16,7 Mio. Farben, kleine Dateien. Ideal für <b>Fotos</b>. Keine Transparenz. Schlecht für Text und scharfe Kanten (Klötzchen).',
-        '<b>PNG</b> (Portable Network Graphics): verlustfrei, viele Farben, <b>Transparenz</b> möglich. Gut für <b>Logos, Grafiken, Screenshots</b>. Bei Fotos größer als JPEG.',
-        '<b>GIF</b> (Graphics Interchange Format): verlustfrei, aber <b>höchstens 256 Farben</b>. <b>Animationen</b> möglich, einfache Transparenz. Für kleine Animationen, Icons, einfache Grafiken.',
-        '<b>BMP</b> (Bitmap): meist <b>unkomprimiert</b>, deshalb <b>sehr große Dateien</b>. Volle Qualität, heute kaum noch im Internet.',
-        '<b>TIFF</b> (Tagged Image File Format): unkomprimiert oder verlustfrei, sehr hohe Qualität, große Dateien. Für <b>Druck</b>, Profi-Fotografie und Archiv.',
+      { h: 'JPEG / JPG', key: 'Joint Photographic Experts Group', list: [
+        'verlustbehaftet → kleine Dateien',
+        '16,7 Mio. Farben',
+        'ideal für <b>Fotos</b>',
+        'keine Transparenz, schlecht bei Text (Klötzchen)',
       ] },
-      { h: 'Welches Format wofür?', p: [
-        'Urlaubsfoto verschicken: JPEG. Logo mit durchsichtigem Hintergrund: PNG. Kleine Animation: GIF. Bild für die Druckerei: TIFF. Unkomprimiert ohne jeden Aufwand: BMP.',
-        'Begründe immer mit den Eigenschaften: Farben, Kompression (verlustfrei oder nicht), Transparenz, Animation, Dateigröße.',
+      { h: 'PNG', key: 'Portable Network Graphics', list: [
+        'verlustfrei',
+        'viele Farben, <b>Transparenz</b> möglich',
+        'ideal für <b>Logos, Grafiken, Screenshots</b>',
       ] },
+      { h: 'GIF', key: 'Graphics Interchange Format', list: [
+        'verlustfrei, aber <b>höchstens 256 Farben</b>',
+        '<b>Animationen</b> möglich',
+        'für kleine Animationen und Icons',
+      ] },
+      { h: 'BMP', key: 'Bitmap', list: [
+        'meist <b>unkomprimiert</b>',
+        '<b>sehr große Dateien</b>',
+        'volle Qualität, im Internet kaum benutzt',
+      ] },
+      { h: 'TIFF', key: 'Tagged Image File Format', list: [
+        'verlustfrei oder unkomprimiert',
+        'sehr hohe Qualität, große Dateien',
+        'für <b>Druck</b> und Archiv',
+      ] },
+      { h: 'Welches Format wofür?', list: [
+        'Urlaubsfoto verschicken → JPEG',
+        'Logo mit durchsichtigem Hintergrund → PNG',
+        'Kleine Animation → GIF',
+        'Plakat für die Druckerei → TIFF',
+      ], key: 'Begründen mit: Farben, verlustfrei oder nicht, Transparenz, Animation, Dateigröße.' },
     ],
     merk: [
       'JPEG: verlustbehaftet, ideal für Fotos, kleine Dateien.',
@@ -376,14 +433,17 @@ export const TOPICS = [
     id: 'ka',
     title: 'Probe-KA',
     short: 'Alles gemischt, wie in der Arbeit',
+    tldr: ['Alles gemischt, jedes Mal neue Zahlen.', 'Auf Papier mitrechnen, ohne Taschenrechner, wie in der Arbeit.'],
     learn: [
-      { h: 'So funktioniert die Probe-KA', p: [
-        'Aufgaben aus allen Themen, gemischt und jedes Mal mit neuen Zahlen. Rechne auf einem Blatt mit, wie in der echten Arbeit, ohne Taschenrechner.',
-        'Wenn du etwas falsch hast, lies den Lösungsweg und mach die passende Übung im Thema noch einmal.',
-      ] },
-      { h: 'Checkliste vor der Arbeit', p: [
-        'Zweierpotenzen bis 2<sup>10</sup> auswendig? Farben = 2<sup>Bit</sup>, nicht 2 · Bit? Pixel · Farbtiefe ergibt Bit, dann durch 8? Pixel : dpi ergibt Zoll, dann · 2,54? Lauflänge beginnt mit Weiß? RGB additiv, CMY subtraktiv? Die fünf Bildformate mit vollem Namen?',
-      ] },
+      { h: 'Checkliste vor der Arbeit', list: [
+        'Zweierpotenzen bis 2<sup>10</sup> auswendig?',
+        'Farben = 2<sup>Bit</sup>, nicht 2 · Bit?',
+        'Pixel · Farbtiefe = Bit, dann : 8 = Byte?',
+        'Pixel : dpi = Zoll, dann · 2,54 = cm?',
+        'Lauflänge beginnt mit Weiß?',
+        'RGB additiv (Licht), CMY subtraktiv (Farbe)?',
+        'Die fünf Bildformate mit vollem Namen?',
+      ], key: 'Etwas falsch? Lösungsweg lesen, dann die passende Übung im Thema nochmal machen.' },
     ],
     merk: [
       'Farben = 2^Farbtiefe.',

@@ -10,7 +10,7 @@
   --r: 14px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 button, input, select { font: inherit; color: inherit; }
 #view { max-width: 620px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
 a { color: inherit; text-decoration: none; }
@@ -101,3 +101,20 @@ sup { font-size: .7em; }
 .slider .val { width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
 .sR b { color: #d22; } .sG b { color: #1a1; } .sB b { color: #23d; }
 .grid.orig { max-width: 190px !important; }
+
+/* ---------- Lesbarkeit ---------- */
+.card ul, .card ol { margin: 0 0 8px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.card b { color: var(--navy); }
+.key { font-weight: 700; font-size: 18px; color: var(--navy); }
+.tldr { background: var(--navy); color: #fff; }
+.tldr h3, .tldr b { color: #fff; }
+.tldr .jump { color: #9ee8de; font-weight: 700; font-size: 15px; }
+.nsteps { counter-reset: s; list-style: none; padding-left: 0 !important; }
+.nsteps li { counter-increment: s; display: flex; gap: 10px; align-items: baseline; }
+.nsteps li::before { content: counter(s); flex: 0 0 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 14px; display: grid; place-items: center; }
+.warn { background: #fff1d6; border-left: 5px solid #f0a500; border-radius: 8px; padding: 8px 10px; }
+.example { border-left: 5px solid var(--accent); }
+.more summary { cursor: pointer; color: var(--navy); font-weight: 700; font-size: 15px; }
+.more p { margin-top: 6px; }
+.hint { font-size: 15px; color: var(--ink); background: #f5f7fa; border-radius: 8px; padding: 6px 10px; margin: -4px 0 10px; }
+.quiz .q { line-height: 1.55; }
