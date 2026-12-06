@@ -193,8 +193,8 @@ export const TOPICS = [
     ],
     exercises: [
       { id: 'sw-decode', title: 'Code → Bild', scaffold: true, gens: [['swDecode', 3]] },
-      { id: 'sw-encode', title: 'Bild → Code', gens: [['swEncode', 3]] },
-      { id: 'sw-fix', title: 'Fehler im Code finden', gens: [['swFix', 3]] },
+      { id: 'sw-encode', title: 'Bild → Code', scaffold: true, gens: [['swEncode', 3]] },
+      { id: 'sw-fix', title: 'Fehler im Code finden', scaffold: true, gens: [['swFix', 3]] },
     ],
   },
 
@@ -352,7 +352,7 @@ export const TOPICS = [
         ch('Warum kann man ein verlustbehaftet komprimiertes Bild nicht zurückverwandeln?', ['Weil die weggelassene Information nicht mehr gespeichert ist', 'Weil der Computer dafür zu langsam ist', 'Weil die Datei dafür verschlüsselt werden müsste'], 0, 'Was gelöscht ist, ist weg. Verschiedene Originale können zum gleichen Ergebnis führen.'),
       ] },
       { id: 'komp-rle-lesen', title: 'Lauflänge → Bild', scaffold: true, gens: [['rleDecode', 3]] },
-      { id: 'komp-rle-schreiben', title: 'Bild → Lauflänge', gens: [['rleEncode', 3]] },
+      { id: 'komp-rle-schreiben', title: 'Bild → Lauflänge', scaffold: true, gens: [['rleEncode', 3]] },
       { id: 'komp-grad', title: 'Kompressionsgrad', gens: [['rleRatio', 3]] },
       { id: 'komp-verlust', title: 'Verlustbehaftete Regel anwenden', gens: [['lossy', 3]] },
     ],

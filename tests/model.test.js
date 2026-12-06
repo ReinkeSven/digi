@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   fmt, toBin, bitsFor, powerParts, printCm, swEncode, swDecode, rleRuns, rleEncode, rleDecode, erode,
-  parseNum, checkInput, seeded, GEN, buildItems, randomImage, recordExercise, migrate, fromBin,
+  parseNum, checkInput, checkFields, checkTaps, seeded, GEN, buildItems, randomImage, recordExercise, migrate, fromBin,
 } from '../app/js/model.js';
 import { TOPICS } from '../app/js/content.js';
 
@@ -82,7 +82,7 @@ test('Alle Generatoren liefern lösbare Aufgaben', () => {
   for (const [name, gen] of Object.entries(GEN)) {
     for (let k = 0; k < 300; k++) {
       const it = gen(rand);
-      assert.ok(['input', 'choice', 'draw'].includes(it.kind), name);
+      assert.ok(['input', 'choice', 'draw', 'fields', 'tapbits'].includes(it.kind), name);
       assert.ok(it.q, name);
       if (it.kind === 'input') {
         const ans = it.mode === 'triple' ? it.a.join(',') : String(it.mode === 'bin' ? it.a : it.a);
@@ -141,4 +141,30 @@ test('Hilfestufen beim Zeichnen: Code passt in jeder Stufe zum Bild', () => {
   const ex = { gens: [['swDecode', 3]], scaffold: true };
   assert.deepEqual(buildItems(ex, seeded(1)).map(it => it.level), [0, 1, 2]);
   assert.deepEqual(buildItems({ gens: [['swDecode', 2]] }, seeded(1)).map(it => it.level), [2, 2]);
+});
+
+test('Hilfestufen bei Bild → Code, Fehlersuche und Lauflänge', () => {
+  const rand = seeded(9);
+  for (let lv = 0; lv <= 2; lv++) {
+    for (let k = 0; k < 100; k++) {
+      const e = GEN.swEncode(rand, lv);
+      const full = e.kind === 'fields' ? e.fields.map(f => f.a).join('') : e.a;
+      assert.equal(full, swEncode(...[swDecode(full)].map(d => [d.w, d.h, d.px])[0]));
+      if (e.kind === 'fields') assert.ok(checkFields(e, e.fields.map(f => f.a)).every(Boolean));
+      else assert.ok(checkInput(e, e.show));
+      const f = GEN.swFix(rand, lv);
+      assert.equal(f.groups.reduce((n, [, len]) => n + len, 0), f.bits.length);
+      assert.ok(checkTaps(f, f.a));
+      assert.ok(!checkTaps(f, [f.a[0]]));
+      const fixed = f.bits.split('').map((d, i) => (f.a.includes(i) ? String(1 - d) : d)).join('');
+      assert.equal(fixed, f.show.replace(/ /g, ''));
+      const r = GEN.rleEncode(rand, lv);
+      const code = r.kind === 'fields' ? r.fields.map(x => x.a) : r.a.match(/.{3}/g);
+      assert.deepEqual(rleDecode(code), r.fig.grid.px);
+    }
+  }
+  const it = GEN.rleEncode(seeded(2), 0);
+  const vals = it.fields.map(x => x.a);
+  vals[0] = '1 1 1'.slice(0, 0) + (vals[0] === '111' ? '000' : '111');
+  assert.equal(checkFields(it, vals)[0], false);
 });

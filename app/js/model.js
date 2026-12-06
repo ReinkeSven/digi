@@ -132,6 +132,18 @@ export function checkInput(item, str) {
   return Number.isFinite(x) && Math.abs(x - item.a) <= (item.tol || 0) + 1e-9;
 }
 
+/** Mehrere Binärfelder: Ergebnis je Feld (true = richtig) */
+export const checkFields = (item, values) => item.fields.map((f, k) => {
+  const v = String(values[k] || '');
+  return /^[01\s]+$/.test(v.trim()) && digitsOnly(v) === f.a;
+});
+
+/** Angetippte Ziffern: richtig, wenn genau die falschen markiert sind */
+export function checkTaps(item, taps) {
+  const t = [...new Set(taps)].sort((x, y) => x - y);
+  return t.length === item.a.length && t.every((v, k) => v === item.a[k]);
+}
+
 /* ---------- Zufall ---------- */
 
 export function seeded(seed) {
@@ -389,31 +401,46 @@ export const GEN = {
     return { ...base, q: 'Zeichne das Bild zu diesem Code.', hint: 'Erste 3 Bit = Breite, nächste 3 Bit = Höhe, dann die Pixel. 1 = schwarz. Tippe die schwarzen Kästchen an.', fig: { code } };
   },
 
-  swEncode(rand) {
+  /** level 0: ein Feld pro Zeile, 1: Felder für Breite, Höhe und alle Pixel, 2: ein Feld wie in der KA */
+  swEncode(rand, level = 2) {
     const w = ri(rand, 4, 5), h = ri(rand, 4, 5);
     const px = randomImage(rand, w, h);
     const code = swEncode(w, h, px);
-    return {
-      kind: 'input', mode: 'bin', keepZeros: true, q: 'Schreibe den Code zu diesem Bild.', hint: '3 Bit Breite, 3 Bit Höhe, dann Zeile für Zeile. 1 = schwarz. Leerzeichen erlaubt.',
-      fig: { grid: { w, h, px } }, a: code, show: `${code.slice(0, 3)} ${code.slice(3, 6)} ${rowsText(w, px)}`,
-      steps: [`Breite ${w} = ${toBin(w, 3)}, Höhe ${h} = ${toBin(h, 3)}`, `Zeilen von oben nach unten, jeweils von links nach rechts: ${rowsText(w, px)}`],
+    const rows = rowsText(w, px).split(' ');
+    const base = {
+      q: 'Schreibe den Code zu diesem Bild.', level, show: `${code.slice(0, 3)} ${code.slice(3, 6)} ${rows.join(' ')}`,
+      steps: [`Breite ${w} = ${toBin(w, 3)}, Höhe ${h} = ${toBin(h, 3)}`, `Zeilen von oben nach unten, jeweils von links nach rechts: ${rows.join(' ')}`],
     };
+    const head = [{ label: 'Breite', a: toBin(w, 3) }, { label: 'Höhe', a: toBin(h, 3) }];
+    if (level === 0) {
+      return { ...base, kind: 'fields', hint: 'Breite und Höhe als 3-Bit-Zahl, dann jede Zeile: 1 = schwarz, 0 = weiß.',
+        fig: { grid: { w, h, px, rows: rows.map((_, k) => String(k + 1)) } }, fields: [...head, ...rows.map((r, k) => ({ label: `Zeile ${k + 1}`, a: r }))] };
+    }
+    if (level === 1) {
+      return { ...base, kind: 'fields', hint: 'Breite und Höhe als 3-Bit-Zahl, dann alle Pixel Zeile für Zeile hintereinander. 1 = schwarz. Leerzeichen erlaubt.',
+        fig: { grid: { w, h, px } }, fields: [...head, { label: 'Pixel', a: rows.join('') }] };
+    }
+    return { ...base, kind: 'input', mode: 'bin', keepZeros: true, hint: '3 Bit Breite, 3 Bit Höhe, dann Zeile für Zeile. 1 = schwarz. Leerzeichen erlaubt.', fig: { grid: { w, h, px } }, a: code };
   },
 
-  swFix(rand) {
+  /** Falsche Ziffern antippen. level 0: Code nach Zeilen getrennt, 1: Kopf getrennt, 2: ein langer Code wie in der KA */
+  swFix(rand, level = 2) {
     const w = 5, h = ri(rand, 4, 5);
     const px = randomImage(rand, w, h);
     const code = swEncode(w, h, px);
-    const pos = shuffle([...Array(w * h).keys()], rand).slice(0, 2).sort((a, b) => a - b);
-    const bad = px.map((v, i) => (pos.includes(i) ? v ^ 1 : v));
-    const shown = swEncode(w, h, bad);
+    const pos = shuffle([...Array(w * h).keys()], rand).slice(0, 2).sort((x, y) => x - y);
+    const shown = swEncode(w, h, px.map((v, i) => (pos.includes(i) ? v ^ 1 : v)));
+    const groups = level === 0 ? [['Breite', 3], ['Höhe', 3], ...Array.from({ length: h }, (_, k) => [`Zeile ${k + 1}`, w])]
+      : level === 1 ? [['Breite', 3], ['Höhe', 3], ['Pixel', w * h]] : [['', shown.length]];
     return {
-      kind: 'input', mode: 'bin', keepZeros: true, q: 'Im Code zu diesem Bild stecken <b>zwei Fehler</b>.<br>Schreibe den richtigen Code.', hint: 'Erst Kopf prüfen, dann Zeile für Zeile vergleichen. Leerzeichen erlaubt.',
-      fig: { grid: { w, h, px }, code: shown }, a: code, show: `${code.slice(0, 6)} ${rowsText(w, px)}`,
+      kind: 'tapbits', level, q: 'Im Code zu diesem Bild stecken <b>zwei Fehler</b>.<br>Tippe die zwei falschen Ziffern an.',
+      hint: level === 0 ? 'Vergleiche jede Zeile mit dem Bild. 1 = schwarz.' : level === 1 ? `Teile die Pixel in Zeilen zu je <b>${w}</b> und vergleiche mit dem Bild.` : 'Erst den Kopf prüfen, dann Zeile für Zeile vergleichen.',
+      fig: { grid: { w, h, px, rows: level === 0 ? Array.from({ length: h }, (_, k) => String(k + 1)) : null } },
+      bits: shown, groups, a: pos.map(i => i + 6), show: `${code.slice(0, 3)} ${code.slice(3, 6)} ${rowsText(w, px)}`,
       steps: [
         `Kopf: ${toBin(w, 3)} ${toBin(h, 3)} (Breite ${w}, Höhe ${h}) stimmt.`,
         ...pos.map(i => `Fehler in Zeile ${Math.floor(i / w) + 1}, Spalte ${(i % w) + 1}: dort muss ${px[i]} stehen.`),
-        `Richtig: ${code.slice(0, 6)} ${rowsText(w, px)}`,
+        `Richtig: ${code.slice(0, 3)} ${code.slice(3, 6)} ${rowsText(w, px)}`,
       ],
     };
   },
@@ -421,7 +448,8 @@ export const GEN = {
   /** level 0: jeder Block mit Zahl und Farbe, 1: Blöcke mit Zahl, 2: wie in der KA */
   rleDecode(rand, level = 2) {
     const w = 6, h = 5;
-    const px = randomImage(rand, w, h, 0.4);
+    let px;
+    do px = randomImage(rand, w, h, 0.4); while (level < 2 && rleRuns(px).slice(1).includes(0));
     const blocks = rleEncode(px);
     const runs = blocks.map((b, k) => ({ b, n: fromBin(b), black: k % 2 === 1 }));
     const hint = ['Fülle der Reihe nach auf: oben links anfangen, Zeile für Zeile, je 6 Pixel pro Zeile.',
@@ -438,14 +466,15 @@ export const GEN = {
     };
   },
 
-  rleEncode(rand) {
+  /** level 0: ein Feld pro Block mit Farbe, 1: ein Feld pro Block, 2: ein Feld wie in der KA */
+  rleEncode(rand, level = 2) {
     const w = 6, h = ri(rand, 4, 5);
-    const px = randomImage(rand, w, h, 0.4);
+    let px;
+    do px = randomImage(rand, w, h, 0.4); while (level < 2 && rleRuns(px).slice(1).includes(0));
     const blocks = rleEncode(px);
     const runs = rleRuns(px);
-    return {
-      kind: 'input', mode: 'bin', keepZeros: true, q: 'Schreibe den Lauflängen-Code zu diesem Bild.', hint: '3-Bit-Blöcke. Erster Block = weiße Pixel. Zeilen hängen aneinander. Leerzeichen erlaubt.',
-      fig: { grid: { w, h, px } }, a: blocks.join(''), show: blocks.join(' '),
+    const base = {
+      q: 'Schreibe den Lauflängen-Code zu diesem Bild.', level, fig: { grid: { w, h, px } }, show: blocks.join(' '),
       steps: [
         'Lies das Bild zeilenweise als eine lange Reihe und zähle, wie viele gleiche Pixel aufeinander folgen.',
         `Läufe: ${runs.map((r, k) => `${r} ${k % 2 ? 'schwarz' : 'weiß'}`).join(', ')}`,
@@ -453,6 +482,12 @@ export const GEN = {
         `Code: ${blocks.join(' ')}`,
       ],
     };
+    if (level < 2) {
+      return { ...base, kind: 'fields',
+        hint: level === 0 ? 'Zähle, wie viele gleiche Pixel hintereinander kommen (Zeilen hängen aneinander). Jede Anzahl als 3-Bit-Zahl.' : `Es sind <b>${blocks.length} Blöcke</b>. Der erste zählt weiße Pixel, dann abwechselnd.`,
+        compact: true, fields: blocks.map((bl, k) => ({ label: level === 0 ? `${k + 1}. ${k % 2 ? 'schwarz' : 'weiß'}` : `${k + 1}.`, a: bl, black: level === 0 && k % 2 === 1 })) };
+    }
+    return { ...base, kind: 'input', mode: 'bin', keepZeros: true, hint: '3-Bit-Blöcke. Erster Block = weiße Pixel. Zeilen hängen aneinander. Leerzeichen erlaubt.', a: blocks.join('') };
   },
 
   rleRatio(rand) {

@@ -1,5 +1,5 @@
 // Übungsansicht: zeigt die Aufgaben einer Übung nacheinander, prüft und erklärt.
-import { buildItems, checkInput, toBin } from './model.js';
+import { buildItems, checkInput, checkFields, checkTaps, toBin } from './model.js';
 import { exerciseById } from './content.js';
 
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,7 +30,7 @@ const runsHtml = (runs, colors) => `<div class="runs">${runs.map(r => `<span cla
 export function figHtml(fig) {
   if (!fig) return '';
   let out = '';
-  if (fig.grid) out += `<div class="fig">${gridSvg(fig.grid.w, fig.grid.h, fig.grid.px, { cls: fig.label ? 'orig' : '' })}${fig.label ? `<p class="small">${esc(fig.label)}</p>` : ''}</div>`;
+  if (fig.grid) out += `<div class="fig">${gridSvg(fig.grid.w, fig.grid.h, fig.grid.px, { cls: fig.label ? 'orig' : '', rows: fig.grid.rows })}${fig.label ? `<p class="small">${esc(fig.label)}</p>` : ''}</div>`;
   if (fig.head) out += headHtml(fig.head);
   if (fig.runs) out += runsHtml(fig.runs, fig.colors);
   if (fig.code) out += `<p class="code">${esc(fig.code)}</p>`;
@@ -51,7 +51,7 @@ const PLACEHOLDER = { bin: 'z. B. 101101', triple: 'z. B. 255, 0, 128' };
  * Gibt eine Aufräumfunktion zurück.
  */
 export function mountExercise(el, ex, onDone, rand = Math.random) {
-  let items, i, score, answered, cells;
+  let items, i, score, answered, cells, taps;
 
   function start() {
     items = buildItems(ex, rand, exerciseById);
@@ -73,12 +73,25 @@ export function mountExercise(el, ex, onDone, rand = Math.random) {
     } else if (it.kind === 'input') {
       body = `<form class="answer" autocomplete="off"><input name="a" inputmode="${INPUTMODE[it.mode] || 'decimal'}" placeholder="${PLACEHOLDER[it.mode] || 'Zahl'}" aria-label="Antwort" autocapitalize="off" spellcheck="false">
         ${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}<button class="btn primary">Prüfen</button></form>`;
+    } else if (it.kind === 'fields') {
+      body = `<form class="fields${it.compact ? ' compact' : ''}" autocomplete="off">${it.fields.map((f, k) => `<label class="field${f.black ? ' black' : ''}"><span>${esc(f.label)}</span>
+        <input data-f="${k}" inputmode="numeric" maxlength="${f.a.length + 8}" placeholder="${'0'.repeat(Math.min(f.a.length, 8)).replace(/0/g, '·')}" autocapitalize="off" spellcheck="false" style="max-width:${Math.max(4, f.a.length) * 0.75 + 2}em"></label>`).join('')}
+        <div class="btns"><button class="btn primary">Prüfen</button></div></form>`;
+    } else if (it.kind === 'tapbits') {
+      taps = new Set();
+      let i0 = 0;
+      body = `<div class="tapcode">${it.groups.map(([label, len]) => {
+        const html = `<div class="tapgroup">${label ? `<span class="tlabel">${esc(label)}</span>` : ''}<span class="tbits">${[...it.bits.slice(i0, i0 + len)].map((d, j) => `<button class="tbit" data-t="${i0 + j}">${d}</button>`).join('')}</span></div>`;
+        i0 += len;
+        return html;
+      }).join('')}</div><p class="small" id="tapcount">0 von ${it.a.length} markiert</p>
+        <div class="btns"><button class="btn primary" data-act="check-taps">Prüfen</button></div>`;
     } else if (it.kind === 'draw') {
       cells = new Array(it.w * it.h).fill(0);
       body = `<div class="fig" id="draw">${gridSvg(it.w, it.h, cells, { interactive: true, rows: it.rows, big: true })}</div><div class="btns"><button class="btn primary" data-act="check-draw">Prüfen</button></div>`;
     }
     el.innerHTML = `<section class="card quiz">${head()}<div class="q">${sup(it.q)}</div>${it.hint ? `<p class="hint">${sup(it.hint)}</p>` : ''}${figHtml(it.fig)}${body}<div id="fb"></div></section>`;
-    const inp = el.querySelector('input[name=a]');
+    const inp = el.querySelector('input[name=a], input[data-f]');
     if (inp) inp.focus({ preventScroll: true });
   }
 
@@ -115,6 +128,14 @@ export function mountExercise(el, ex, onDone, rand = Math.random) {
       feedback(k === it.a);
       return;
     }
+    const tb = e.target.closest('[data-t]');
+    if (tb && !answered) {
+      const k = Number(tb.dataset.t);
+      if (taps.has(k)) taps.delete(k); else taps.add(k);
+      tb.classList.toggle('marked', taps.has(k));
+      el.querySelector('#tapcount').textContent = `${taps.size} von ${it.a.length} markiert`;
+      return;
+    }
     const cell = e.target.closest('[data-cell]');
     if (cell && !answered) {
       const k = Number(cell.dataset.cell);
@@ -130,6 +151,15 @@ export function mountExercise(el, ex, onDone, rand = Math.random) {
       el.querySelector('#draw').innerHTML = gridSvg(it.w, it.h, cells, { marks: bad, rows: it.rows, big: true });
       act.remove();
       feedback(bad.length === 0, bad.length ? `<p>Rot umrandet: ${bad.length} falsche${bad.length === 1 ? 's' : ''} Kästchen. So ist es richtig:</p>${gridSvg(it.w, it.h, it.a, { rows: it.rows })}` : '');
+    } else if (act.dataset.act === 'check-taps' && !answered) {
+      el.querySelectorAll('.tbit').forEach(b => {
+        const k = Number(b.dataset.t);
+        b.disabled = true;
+        if (it.a.includes(k)) b.classList.add(taps.has(k) ? 'right' : 'missed');
+        else if (taps.has(k)) b.classList.add('wrong');
+      });
+      act.remove();
+      feedback(checkTaps(it, [...taps]), '<p class="small">Grün: richtig gefunden. Orange: übersehen. Rot: war gar kein Fehler.</p>');
     } else if (act.dataset.act === 'next') {
       if (++i < items.length) { show(); el.scrollIntoView({ block: 'start' }); } else result();
     } else if (act.dataset.act === 'again') start();
@@ -138,6 +168,20 @@ export function mountExercise(el, ex, onDone, rand = Math.random) {
   function onSubmit(e) {
     e.preventDefault();
     if (answered) return;
+    if (items[i].kind === 'fields') {
+      const inputs = [...el.querySelectorAll('input[data-f]')];
+      const empty = inputs.find(x => !x.value.trim());
+      if (empty) { empty.focus(); return; }
+      const res = checkFields(items[i], inputs.map(x => x.value));
+      inputs.forEach((x, k) => {
+        x.disabled = true;
+        x.classList.add(res[k] ? 'ok' : 'err');
+        if (!res[k]) x.insertAdjacentHTML('afterend', `<span class="fix">${items[i].fields[k].a}</span>`);
+      });
+      el.querySelector('form.fields button').disabled = true;
+      feedback(res.every(Boolean));
+      return;
+    }
     const inp = el.querySelector('input[name=a]');
     if (!inp.value.trim()) return;
     inp.disabled = true;
@@ -145,8 +189,20 @@ export function mountExercise(el, ex, onDone, rand = Math.random) {
     feedback(checkInput(items[i], inp.value));
   }
 
+  function onInput(e) {
+    const f = e.target.closest('input[data-f]');
+    if (!f) return;
+    const it = items[i];
+    const k = Number(f.dataset.f);
+    if (f.value.replace(/[^01]/g, '').length >= it.fields[k].a.length) {
+      const next = el.querySelector(`input[data-f="${k + 1}"]`);
+      if (next && !next.value) next.focus();
+    }
+  }
+
   el.addEventListener('click', onClick);
   el.addEventListener('submit', onSubmit);
+  el.addEventListener('input', onInput);
   start();
-  return () => { el.removeEventListener('click', onClick); el.removeEventListener('submit', onSubmit); };
+  return () => { el.removeEventListener('click', onClick); el.removeEventListener('submit', onSubmit); el.removeEventListener('input', onInput); };
 }
