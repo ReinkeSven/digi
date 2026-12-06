@@ -1,23 +1,38 @@
 // Übungsansicht: zeigt die Aufgaben einer Übung nacheinander, prüft und erklärt.
-import { buildItems, checkInput } from './model.js';
+import { buildItems, checkInput, toBin } from './model.js';
 import { exerciseById } from './content.js';
 
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/** Pixelraster als SVG. marks: Indizes falscher Kästchen */
-export function gridSvg(w, h, px, { interactive = false, marks = [], cls = '' } = {}) {
+/**
+ * Pixelraster als SVG. marks: Indizes falscher Kästchen.
+ * rows: Code je Zeile, wird links neben die Zeilen geschrieben. big: fingergroße Kästchen zum Antippen.
+ */
+export function gridSvg(w, h, px, { interactive = false, marks = [], cls = '', rows = null, big = false } = {}) {
   const s = 10;
+  const lw = rows ? w * 4.2 + 5 : 0;
   const cells = px.map((v, i) => {
-    const x = (i % w) * s, y = Math.floor(i / w) * s;
+    const x = lw + (i % w) * s, y = Math.floor(i / w) * s;
     return `<rect x="${x}" y="${y}" width="${s}" height="${s}" class="${v ? 'on' : 'off'}${marks.includes(i) ? ' bad' : ''}"${interactive ? ` data-cell="${i}"` : ''}/>`;
   }).join('');
-  return `<svg class="grid ${cls}${interactive ? ' edit' : ''}" viewBox="-1 -1 ${w * s + 2} ${h * s + 2}" style="max-width:${Math.min(w * 44, 300)}px">${cells}</svg>`;
+  const labels = rows ? rows.map((r, y) => `<text x="${lw - 3}" y="${y * s + 7.2}" text-anchor="end" class="rowlabel">${r}</text>`).join('') : '';
+  const width = lw + w * s;
+  const max = big ? Math.min(width * 5.4, 380) : Math.min(w * 44, 300);
+  return `<svg class="grid ${cls}${interactive ? ' edit' : ''}" viewBox="-1 -1 ${width + 2} ${h * s + 2}" style="max-width:${max}px">${labels}${cells}</svg>`;
 }
+
+/** Breite und Höhe aufgelöst */
+const headHtml = ({ w, h }) => `<p class="headinfo"><span class="code">${toBin(w, 3)}</span> → Breite <b>${w}</b><span class="sep"></span><span class="code">${toBin(h, 3)}</span> → Höhe <b>${h}</b></p>`;
+
+/** Lauflängen-Blöcke mit Zahl (und Farbe) darunter */
+const runsHtml = (runs, colors) => `<div class="runs">${runs.map(r => `<span class="run${colors ? (r.black ? ' black' : ' white') : ''}"><span class="code">${r.b}</span><small>${r.n}${colors ? (r.black ? ' schwarz' : ' weiß') : ''}</small></span>`).join('')}</div>`;
 
 export function figHtml(fig) {
   if (!fig) return '';
   let out = '';
   if (fig.grid) out += `<div class="fig">${gridSvg(fig.grid.w, fig.grid.h, fig.grid.px, { cls: fig.label ? 'orig' : '' })}${fig.label ? `<p class="small">${esc(fig.label)}</p>` : ''}</div>`;
+  if (fig.head) out += headHtml(fig.head);
+  if (fig.runs) out += runsHtml(fig.runs, fig.colors);
   if (fig.code) out += `<p class="code">${esc(fig.code)}</p>`;
   return out;
 }
@@ -60,7 +75,7 @@ export function mountExercise(el, ex, onDone, rand = Math.random) {
         ${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}<button class="btn primary">Prüfen</button></form>`;
     } else if (it.kind === 'draw') {
       cells = new Array(it.w * it.h).fill(0);
-      body = `<div class="fig" id="draw">${gridSvg(it.w, it.h, cells, { interactive: true })}</div><div class="btns"><button class="btn primary" data-act="check-draw">Prüfen</button></div>`;
+      body = `<div class="fig" id="draw">${gridSvg(it.w, it.h, cells, { interactive: true, rows: it.rows, big: true })}</div><div class="btns"><button class="btn primary" data-act="check-draw">Prüfen</button></div>`;
     }
     el.innerHTML = `<section class="card quiz">${head()}<div class="q">${sup(it.q)}</div>${it.hint ? `<p class="hint">${sup(it.hint)}</p>` : ''}${figHtml(it.fig)}${body}<div id="fb"></div></section>`;
     const inp = el.querySelector('input[name=a]');
@@ -105,15 +120,16 @@ export function mountExercise(el, ex, onDone, rand = Math.random) {
       const k = Number(cell.dataset.cell);
       cells[k] ^= 1;
       cell.setAttribute('class', cells[k] ? 'on' : 'off');
+      if (navigator.vibrate) navigator.vibrate(8);
       return;
     }
     const act = e.target.closest('[data-act]');
     if (!act) return;
     if (act.dataset.act === 'check-draw' && !answered) {
       const bad = cells.map((v, k) => (v !== it.a[k] ? k : -1)).filter(k => k >= 0);
-      el.querySelector('#draw').innerHTML = gridSvg(it.w, it.h, cells, { marks: bad });
+      el.querySelector('#draw').innerHTML = gridSvg(it.w, it.h, cells, { marks: bad, rows: it.rows, big: true });
       act.remove();
-      feedback(bad.length === 0, bad.length ? `<p>Rot umrandet: ${bad.length} falsche${bad.length === 1 ? 's' : ''} Kästchen. So ist es richtig:</p>${gridSvg(it.w, it.h, it.a)}` : '');
+      feedback(bad.length === 0, bad.length ? `<p>Rot umrandet: ${bad.length} falsche${bad.length === 1 ? 's' : ''} Kästchen. So ist es richtig:</p>${gridSvg(it.w, it.h, it.a, { rows: it.rows })}` : '');
     } else if (act.dataset.act === 'next') {
       if (++i < items.length) { show(); el.scrollIntoView({ block: 'start' }); } else result();
     } else if (act.dataset.act === 'again') start();

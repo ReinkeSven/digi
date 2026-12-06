@@ -372,15 +372,21 @@ export const GEN = {
     return { kind: 'choice', q: `Lisa hat gerechnet. Stimmt das?<br><b>${line}</b>`, opts: ['Richtig', 'Falsch'], a: ok ? 0 : 1, why, fixed: true };
   },
 
-  swDecode(rand) {
+  /** level 0: Code steht neben den Zeilen, 1: nur Kopf aufgelöst, 2: wie in der KA ein langer Code */
+  swDecode(rand, level = 2) {
     const w = ri(rand, 4, 6), h = ri(rand, 4, 5);
     const px = randomImage(rand, w, h);
     const code = swEncode(w, h, px);
-    return {
-      kind: 'draw', q: 'Zeichne das Bild zu diesem Code.', hint: 'Erste 3 Bit = Breite, nächste 3 Bit = Höhe, dann die Pixel. 1 = schwarz. Tippe die schwarzen Kästchen an.',
-      fig: { code }, w, h, a: px,
-      steps: [`Breite: ${code.slice(0, 3)} = ${w}, Höhe: ${code.slice(3, 6)} = ${h}`, `Danach zeilenweise je ${w} Bit: ${rowsText(w, px)}`],
-    };
+    const rows = rowsText(w, px).split(' ');
+    const steps = [`Breite: ${code.slice(0, 3)} = ${w}, Höhe: ${code.slice(3, 6)} = ${h}`, `Danach zeilenweise je ${w} Bit: ${rows.join(' ')}`];
+    const base = { kind: 'draw', w, h, a: px, steps, level };
+    if (level === 0) {
+      return { ...base, q: 'Zeichne das Bild. Neben jeder Zeile steht ihr Code.', hint: '1 = schwarz, 0 = weiß. Tippe die schwarzen Kästchen an.', fig: { head: { w, h } }, rows };
+    }
+    if (level === 1) {
+      return { ...base, q: 'Zeichne das Bild zu diesem Code.', hint: `Breite und Höhe sind schon aufgelöst. Teile die Pixel-Bits in Zeilen zu je <b>${w} Bit</b>. 1 = schwarz.`, fig: { head: { w, h }, code: code.slice(6) } };
+    }
+    return { ...base, q: 'Zeichne das Bild zu diesem Code.', hint: 'Erste 3 Bit = Breite, nächste 3 Bit = Höhe, dann die Pixel. 1 = schwarz. Tippe die schwarzen Kästchen an.', fig: { code } };
   },
 
   swEncode(rand) {
@@ -412,16 +418,21 @@ export const GEN = {
     };
   },
 
-  rleDecode(rand) {
+  /** level 0: jeder Block mit Zahl und Farbe, 1: Blöcke mit Zahl, 2: wie in der KA */
+  rleDecode(rand, level = 2) {
     const w = 6, h = 5;
     const px = randomImage(rand, w, h, 0.4);
     const blocks = rleEncode(px);
+    const runs = blocks.map((b, k) => ({ b, n: fromBin(b), black: k % 2 === 1 }));
+    const hint = ['Fülle der Reihe nach auf: oben links anfangen, Zeile für Zeile, je 6 Pixel pro Zeile.',
+      'Erster Block = weiße Pixel, dann abwechselnd schwarz, weiß … Zeile für Zeile auffüllen.',
+      '3-Bit-Blöcke. Erster Block = weiße Pixel, dann abwechselnd schwarz, weiß …'][level];
     return {
-      kind: 'draw', q: `Zeichne das <b>${w}×${h}</b>-Bild zu diesem Lauflängen-Code.`, hint: '3-Bit-Blöcke. Erster Block = weiße Pixel, dann abwechselnd schwarz, weiß …',
-      fig: { code: blocks.join(' ') }, w, h, a: px,
+      kind: 'draw', q: `Zeichne das <b>${w}×${h}</b>-Bild zu diesem Lauflängen-Code.`, hint, level,
+      fig: level === 2 ? { code: blocks.join(' ') } : { runs, colors: level === 0 }, w, h, a: px,
       steps: [
         `Blöcke als Zahlen: ${blocks.map(b => `${b} = ${fromBin(b)}`).join(', ')}`,
-        `Abwechselnd weiß und schwarz: ${rleRuns(px).map((r, k) => `${r} ${k % 2 ? 'schwarz' : 'weiß'}`).join(', ')}`,
+        `Abwechselnd weiß und schwarz: ${runs.map(r => `${r.n} ${r.black ? 'schwarz' : 'weiß'}`).join(', ')}`,
         `Zeile für Zeile auffüllen, je ${w} Pixel pro Zeile.`,
       ],
     };
@@ -487,7 +498,8 @@ export const GEN = {
 
 /**
  * Baut die Aufgabenliste einer Übung.
- * ex: { items?: Aufgaben, gens?: [[Generator, Anzahl]], pick?: [[Übungs-ID, Anzahl]], mix?: true }
+ * ex: { items?: Aufgaben, gens?: [[Generator, Anzahl]], pick?: [[Übungs-ID, Anzahl]], mix?: true, scaffold?: true }
+ * scaffold: Die k-te Aufgabe eines Generators bekommt Hilfestufe k (0 = viel Hilfe, 2 = wie in der KA).
  * lookup: Übungs-ID → Übung (für pick)
  */
 export function buildItems(ex, rand, lookup = () => null) {
@@ -496,7 +508,7 @@ export function buildItems(ex, rand, lookup = () => null) {
     const src = lookup(id);
     if (src) list.push(...shuffle(src.items || [], rand).slice(0, n));
   }
-  for (const [g, n] of ex.gens || []) for (let k = 0; k < n; k++) list.push(GEN[g](rand));
+  for (const [g, n] of ex.gens || []) for (let k = 0; k < n; k++) list.push(GEN[g](rand, ex.scaffold ? Math.min(k, 2) : 2));
   if (ex.mix) list = shuffle(list, rand);
   return list.map(it => shuffleOpts(it, rand));
 }

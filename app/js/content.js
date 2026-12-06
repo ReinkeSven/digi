@@ -3,7 +3,8 @@
 //
 // Topic:    { id, title, short, tldr: [das Wichtigste], learn: [Abschnitt], tool?, merk: [..], exercises: [..] }
 // Abschnitt: { h, key?: Kernsatz, list?: [Stichpunkte], steps?: [Schritte], warn?: typischer Fehler, ex?: Beispiel, more?: [aufklappbar] }
-// Übung:    { id, title, items?: [Aufgabe], gens?: [[Generator, Anzahl]], pick?: [[Übungs-ID, Anzahl]], mix?: true }
+// Übung:    { id, title, items?: [Aufgabe], gens?: [[Generator, Anzahl]], pick?: [[Übungs-ID, Anzahl]], mix?: true, scaffold?: true }
+//           scaffold: Aufgaben werden schwerer (1. mit viel Hilfe, 3. wie in der KA)
 // Aufgabe:  { kind: 'choice', q, opts, a, why }  (weitere Arten erzeugen die Generatoren in model.js)
 
 const ch = (q, opts, a, why) => ({ kind: 'choice', q, opts, a, why });
@@ -191,7 +192,7 @@ export const TOPICS = [
       'Am Anfang des Codes stehen Breite und Höhe (z. B. je 3 Bit), damit man das Bild wiederherstellen kann.',
     ],
     exercises: [
-      { id: 'sw-decode', title: 'Code → Bild', gens: [['swDecode', 3]] },
+      { id: 'sw-decode', title: 'Code → Bild', scaffold: true, gens: [['swDecode', 3]] },
       { id: 'sw-encode', title: 'Bild → Code', gens: [['swEncode', 3]] },
       { id: 'sw-fix', title: 'Fehler im Code finden', gens: [['swFix', 3]] },
     ],
@@ -350,7 +351,7 @@ export const TOPICS = [
         ch('Wann lohnt sich die Lauflängencodierung besonders?', ['Bei großen einfarbigen Flächen', 'Bei Fotos mit vielen Details', 'Bei Bildern mit Schachbrettmuster'], 0, 'Lange Läufe gleicher Pixel lassen sich mit wenigen Blöcken beschreiben.'),
         ch('Warum kann man ein verlustbehaftet komprimiertes Bild nicht zurückverwandeln?', ['Weil die weggelassene Information nicht mehr gespeichert ist', 'Weil der Computer dafür zu langsam ist', 'Weil die Datei dafür verschlüsselt werden müsste'], 0, 'Was gelöscht ist, ist weg. Verschiedene Originale können zum gleichen Ergebnis führen.'),
       ] },
-      { id: 'komp-rle-lesen', title: 'Lauflänge → Bild', gens: [['rleDecode', 3]] },
+      { id: 'komp-rle-lesen', title: 'Lauflänge → Bild', scaffold: true, gens: [['rleDecode', 3]] },
       { id: 'komp-rle-schreiben', title: 'Bild → Lauflänge', gens: [['rleEncode', 3]] },
       { id: 'komp-grad', title: 'Kompressionsgrad', gens: [['rleRatio', 3]] },
       { id: 'komp-verlust', title: 'Verlustbehaftete Regel anwenden', gens: [['lossy', 3]] },

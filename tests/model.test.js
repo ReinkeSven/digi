@@ -125,3 +125,20 @@ test('Lernstand', () => {
   assert.equal(S.ex.x.best, 0.75);
   assert.equal(S.ex.x.runs, 2);
 });
+
+test('Hilfestufen beim Zeichnen: Code passt in jeder Stufe zum Bild', () => {
+  const rand = seeded(5);
+  for (let k = 0; k < 100; k++) {
+    const a = GEN.swDecode(rand, 0);
+    assert.equal(a.rows.length, a.h);
+    assert.equal(a.rows.join(''), a.a.join(''));
+    const b = GEN.swDecode(rand, 1);
+    assert.equal(b.fig.code, b.a.join(''));
+    const c = GEN.rleDecode(rand, 0);
+    assert.deepEqual(rleDecode(c.fig.runs.map(r => r.n)), c.a);
+    assert.ok(c.fig.runs.every((r, i) => r.black === (i % 2 === 1)));
+  }
+  const ex = { gens: [['swDecode', 3]], scaffold: true };
+  assert.deepEqual(buildItems(ex, seeded(1)).map(it => it.level), [0, 1, 2]);
+  assert.deepEqual(buildItems({ gens: [['swDecode', 2]] }, seeded(1)).map(it => it.level), [2, 2]);
+});
